@@ -1059,3 +1059,58 @@ th {
     font-size: 0.76rem;
   }
 }
+/* ==================== PASSWORD MASK & CHANGE PASSWORD PROMPT ==================== */
+.pass-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pass-wrap .form-control {
+  padding-right: 3.8rem;
+}
+
+.pass-mask {
+  -webkit-text-security: disc;
+  text-security: disc;
+}
+
+.pass-mask.unmasked {
+  -webkit-text-security: none;
+  text-security: none;
+}
+
+.pass-toggle-btn {
+  position: absolute;
+  right: 8px;
+  border: none;
+  background: var(--cw-ice);
+  color: var(--cw-primary-dark);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.28rem 0.55rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pw-prompt-bar {
+  background: var(--cw-primary-soft);
+  border-bottom: 1px solid var(--cw-border);
+  padding: 0.55rem 1.25rem;
+}
+
+.pw-prompt-inner {
+  max-width: 1260px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.pw-prompt-text {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--cw-primary-dark);
+}

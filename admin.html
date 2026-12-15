@@ -4,10 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.youtube.com https://*.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.youtube.com https://*.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.youtube.com https://*.ytimg.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.youtube.com https://*.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self';">
   <meta name="robots" content="noindex, nofollow">
   <title>Quản Trị Hệ Thống — Coway Vina E-Learning Admin</title>
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
   <header id="app-header" class="site-header"></header>
@@ -16,7 +17,7 @@
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem">
       <div>
         <h1 class="card-title" style="font-size:1.3rem;margin:0">Quản trị Coway E-Learning</h1>
-        <p class="text-muted">Quản lý tài khoản HP, bài học video, điểm dừng 45–75s, đề kiểm tra 85% và xuất báo cáo.</p>
+        <p class="text-muted">Quản lý HP, bài học video, upload ngân hàng đề Excel (.xlsx), cấu hình tỷ lệ đề ngẫu nhiên và xuất báo cáo.</p>
       </div>
       <button type="button" id="btn-refresh-admin" class="btn btn-outline btn-sm">↻ Làm mới dữ liệu</button>
     </div>
@@ -24,11 +25,11 @@
     <div class="tab-bar" role="tablist">
       <button type="button" class="tab-btn active" data-tab="tab-reports">1. Tiến độ & Điểm số HP</button>
       <button type="button" class="tab-btn" data-tab="tab-users">2. Tài khoản HP</button>
-      <button type="button" class="tab-btn" data-tab="tab-lessons">3. Video & Đề kiểm tra</button>
-      <button type="button" class="tab-btn" data-tab="tab-news">4. Tin tức, Hub & Cài đặt</button>
+      <button type="button" class="tab-btn" data-tab="tab-lessons">3. Video & Ngân hàng đề (.xlsx)</button>
+      <button type="button" class="tab-btn" data-tab="tab-news">4. Tin tức, Tỷ lệ đề & Cài đặt</button>
     </div>
 
-    <!-- TAB 1: BÁO CÁO TIẾN ĐỘ & XUẤT EXCEL -->
+    <!-- TAB 1: BÁO CÁO TIẾN ĐỘ (CHỈ TÍNH BẮT BUỘC MỤC 1-10, TÁCH RIÊNG MỤC 11) -->
     <section id="tab-reports" class="admin-pane card">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem">
         <input type="text" id="filter-hp" class="form-control" style="max-width:300px" placeholder="Tìm theo Mã HP, Họ tên hoặc Đội nhóm...">
@@ -47,7 +48,8 @@
               <th>Ngày tạo mã</th>
               <th>Bắt đầu học</th>
               <th>Học gần nhất</th>
-              <th>Tiến độ Pass (≥85%)</th>
+              <th>Tiến độ Bắt buộc (1–10)</th>
+              <th>Kỹ năng mềm (11 - Tự chọn)</th>
               <th>Chi tiết điểm từng bài</th>
             </tr>
           </thead>
@@ -123,12 +125,12 @@
       </div>
     </section>
 
-    <!-- TAB 3: QUẢN LÝ BÀI HỌC VIDEO, MỐC DỪNG & ĐỀ KIỂM TRA -->
+    <!-- TAB 3: QUẢN LÝ VIDEO & UPLOAD NGÂN HÀNG CÂU HỎI EXCEL (.XLSX) -->
     <section id="tab-lessons" class="admin-pane" style="display:none">
       <div class="split-grid">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem">
-            <h2 class="card-title" style="margin:0">Soạn bài học Video & Đề kiểm tra</h2>
+            <h2 class="card-title" style="margin:0">Soạn bài học Video & Ngân hàng đề</h2>
             <button type="button" id="btn-reset-lesson" class="btn btn-outline btn-sm">+ Tạo bài mới</button>
           </div>
 
@@ -136,7 +138,7 @@
             <input type="hidden" id="l-id">
             <div style="display:grid;grid-template-columns:1.4fr 0.6fr;gap:0.75rem">
               <div class="form-group">
-                <label class="form-label">Thuộc Chuyên đề (1–11) *</label>
+                <label class="form-label">Thuộc Chuyên đề (1–10 Bắt buộc | 11 Tự chọn) *</label>
                 <select id="l-cat" class="form-control"></select>
               </div>
               <div class="form-group">
@@ -152,7 +154,7 @@
 
             <div style="display:grid;grid-template-columns:1.3fr 0.7fr;gap:0.75rem">
               <div class="form-group">
-                <label class="form-label">Link YouTube hoặc Video ID *</label>
+                <label class="form-label">Link YouTube (Không công khai) hoặc ID *</label>
                 <input type="text" id="l-yt" class="form-control" required placeholder="https://youtu.be/...">
               </div>
               <div class="form-group">
@@ -168,32 +170,51 @@
               </div>
               <div class="form-group">
                 <label class="form-label">Hoặc nhập mốc giây dừng cụ thể</label>
-                <input type="text" id="l-manual-cp" class="form-control" placeholder="Bỏ trống = tự động, hoặc nhập: 55, 120, 185">
+                <input type="text" id="l-manual-cp" class="form-control" placeholder="Bỏ trống = tự động, hoặc: 55, 120, 185">
               </div>
             </div>
 
-            <!-- Trình tạo câu hỏi kiểm tra trực quan -->
+            <!-- KHỐI TẢI LÊN FILE EXCEL (.XLSX) NGÂN HÀNG CÂU HỎI -->
             <div style="margin-top:0.75rem;padding-top:0.85rem;border-top:1px dashed var(--cw-border)">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem">
-                <label class="form-label" style="margin:0">Danh sách câu hỏi kiểm tra cuối bài</label>
-                <button type="button" id="btn-add-question" class="btn btn-outline btn-sm">+ Thêm câu hỏi</button>
+              <div class="excel-upload-box">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem">
+                  <strong style="font-size:0.88rem;color:var(--cw-primary-dark)">📂 Tải lên ngân hàng câu hỏi từ Excel (.xlsx)</strong>
+                  <select id="excel-import-mode" class="form-control" style="width:auto;padding:0.3rem 0.6rem;font-size:0.8rem">
+                    <option value="replace">Thay thế bộ câu hỏi hiện tại</option>
+                    <option value="append">Cộng gộp thêm vào danh sách</option>
+                  </select>
+                </div>
+                <input type="file" id="excel-file-input" class="form-control" accept=".xlsx,.xls,.csv" style="padding:0.45rem;background:#fff">
+                <p class="text-muted" style="font-size:0.77rem;margin-top:0.4rem">
+                  Cấu trúc cột: <code>Câu hỏi | Đáp án A | Đáp án B | Đáp án C | Đáp án D | Đáp án đúng (A/B/C/D) | Mức độ khó (Dễ / Trung bình khá / Khó)</code>
+                </p>
+                <div id="bank-stats-bar" class="stat-pills"></div>
               </div>
-              <p id="quiz-math-hint" class="text-muted" style="margin-bottom:0.75rem;font-size:0.8rem"></p>
-              <div id="quiz-builder-list"></div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+                <label class="form-label" style="margin:0">Chi tiết câu hỏi trong ngân hàng bài này</label>
+                <div style="display:flex;gap:0.4rem">
+                  <button type="button" id="btn-add-question" class="btn btn-outline btn-sm">+ Thêm 1 câu lẻ</button>
+                  <button type="button" id="btn-clear-questions" class="btn btn-danger btn-sm">Xóa hết câu</button>
+                </div>
+              </div>
+              <p id="quiz-math-hint" class="text-muted" style="margin-bottom:0.65rem;font-size:0.8rem"></p>
+
+              <div id="quiz-builder-list" style="max-height:420px;overflow-y:auto;padding-right:0.25rem"></div>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.75rem">Lưu Bài Học & Đề Kiểm Tra</button>
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.85rem">Lưu Bài Học & Ngân Hàng Đề</button>
           </form>
         </div>
 
         <div class="card">
           <h2 class="card-title">Danh sách bài học đã tạo</h2>
-          <div id="admin-lessons-list" style="max-height:620px;overflow-y:auto"></div>
+          <div id="admin-lessons-list" style="max-height:700px;overflow-y:auto"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: TIN TỨC, Ô THAM KHẢO & CÀI ĐẶT CỔNG CHÀO -->
+    <!-- TAB 4: TIN TỨC, TỶ LỆ ĐỀ NGẪU NHIÊN (60/25/15) & CÀI ĐẶT -->
     <section id="tab-news" class="admin-pane" style="display:none">
       <div class="split-grid">
         <div class="card">
@@ -222,7 +243,7 @@
               <input type="text" id="n-sum" class="form-control">
             </div>
             <div class="form-group">
-              <label class="form-label">Nội dung bài viết (hoặc đường link https://... nếu là Ô Tham khảo) *</label>
+              <label class="form-label">Nội dung bài viết (hoặc link https://... nếu là Ô Tham khảo) *</label>
               <textarea id="n-content" class="form-control" rows="4" required></textarea>
             </div>
             <button type="submit" class="btn btn-primary">Đăng lên hệ thống</button>
@@ -232,8 +253,38 @@
         </div>
 
         <div class="card">
-          <h2 class="card-title">Cấu hình Cổng chào & Email nhận điểm thi</h2>
+          <h2 class="card-title">Cấu hình Đề thi Ngẫu nhiên, Tỷ lệ Độ khó & Cổng chào</h2>
           <form id="settings-form">
+            <div style="padding:0.85rem;background:var(--cw-ice);border:1px solid var(--cw-border);border-radius:10px;margin-bottom:1rem">
+              <strong style="font-size:0.9rem;color:var(--cw-primary-dark);display:block;margin-bottom:0.6rem">🎲 Cấu trúc rút đề kiểm tra ngẫu nhiên</strong>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+                <div class="form-group" style="margin-bottom:0.65rem">
+                  <label class="form-label">Số câu mỗi lần thi</label>
+                  <input type="number" id="s-qcount" class="form-control" value="20" min="1" max="100">
+                </div>
+                <div class="form-group" style="margin-bottom:0.65rem">
+                  <label class="form-label">Ngưỡng điểm Pass (%)</label>
+                  <input type="number" id="s-pass" class="form-control" value="85" min="50" max="100">
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.6rem">
+                <div class="form-group" style="margin-bottom:0.4rem">
+                  <label class="form-label">% Câu Dễ</label>
+                  <input type="number" id="s-easy" class="form-control" value="60" min="0" max="100">
+                </div>
+                <div class="form-group" style="margin-bottom:0.4rem">
+                  <label class="form-label">% TB - Khá</label>
+                  <input type="number" id="s-med" class="form-control" value="25" min="0" max="100">
+                </div>
+                <div class="form-group" style="margin-bottom:0.4rem">
+                  <label class="form-label">% Câu Khó</label>
+                  <input type="number" id="s-hard" class="form-control" value="15" min="0" max="100">
+                </div>
+              </div>
+              <p id="ratio-preview-note" class="text-muted" style="font-size:0.8rem;margin-top:0.35rem"></p>
+            </div>
+
             <div class="form-group">
               <label class="form-label">Tiêu đề màn hình khi chưa đăng nhập</label>
               <input type="text" id="s-title" class="form-control" value="Welcome! Coway E-Learning">
@@ -242,17 +293,11 @@
               <label class="form-label">Mô tả phụ cổng chào</label>
               <input type="text" id="s-sub" class="form-control">
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
-              <div class="form-group">
-                <label class="form-label">Ngưỡng điểm Pass (%)</label>
-                <input type="number" id="s-pass" class="form-control" value="85" min="50" max="100">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Email nhận báo cáo</label>
-                <input type="email" id="s-email" class="form-control" value="ducluong1990@gmail.com">
-              </div>
+            <div class="form-group">
+              <label class="form-label">Email nhận báo cáo kết quả kiểm tra</label>
+              <input type="email" id="s-email" class="form-control" value="ducluong1990@gmail.com">
             </div>
-            <button type="submit" class="btn btn-primary">Lưu cấu hình</button>
+            <button type="submit" class="btn btn-primary btn-block">Lưu toàn bộ cấu hình</button>
           </form>
         </div>
       </div>
@@ -274,7 +319,10 @@
       let adminData = null;
       let quizDraft = [];
 
-      // Điều hướng Tab Admin
+      function isRequiredCat(catId) {
+        return String(catId || '').trim().toUpperCase() !== 'CAT11';
+      }
+
       document.querySelectorAll('.tab-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
           document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
@@ -286,11 +334,43 @@
 
       document.getElementById('u-date').value = new Date().toISOString().slice(0, 10);
 
-      // Nạp 11 chuyên đề vào ô chọn
       const catSelect = document.getElementById('l-cat');
       CowayApp.DEFAULT_CATEGORIES.forEach(function (c) {
-        catSelect.appendChild(el('option', { value: c.id, text: c.name }));
+        const suffix = isRequiredCat(c.id) ? '' : ' (Không bắt buộc)';
+        catSelect.appendChild(el('option', { value: c.id, text: c.name + suffix }));
       });
+
+      function getCurrentQuizSettings() {
+        const s = (adminData && adminData.settings) || {};
+        return {
+          count: Math.max(1, Number(s.quiz_question_count || 20)),
+          pass: Math.max(50, Number(s.pass_threshold || 85)),
+          easy: Number(s.quiz_ratio_easy !== undefined && s.quiz_ratio_easy !== '' ? s.quiz_ratio_easy : 60),
+          medium: Number(s.quiz_ratio_medium !== undefined && s.quiz_ratio_medium !== '' ? s.quiz_ratio_medium : 25),
+          hard: Number(s.quiz_ratio_hard !== undefined && s.quiz_ratio_hard !== '' ? s.quiz_ratio_hard : 15)
+        };
+      }
+
+      function computeQuotas(total, pEasy, pMed, pHard) {
+        const sum = (pEasy + pMed + pHard) || 100;
+        const arr = [
+          { k: 'easy', v: (total * pEasy) / sum },
+          { k: 'medium', v: (total * pMed) / sum },
+          { k: 'hard', v: (total * pHard) / sum }
+        ];
+        const out = {};
+        let used = 0;
+        arr.forEach(function (x) {
+          x.f = Math.floor(x.v);
+          x.r = x.v - x.f;
+          out[x.k] = x.f;
+          used += x.f;
+        });
+        arr.sort(function (a, b) { return b.r - a.r; });
+        let rem = total - used;
+        for (let i = 0; i < arr.length && rem > 0; i++, rem--) out[arr[i].k]++;
+        return out;
+      }
 
       async function loadAllAdmin() {
         try {
@@ -305,6 +385,7 @@
           renderLessonsAdmin();
           renderNewsAdmin();
           fillSettingsForm();
+          renderQuizBuilder();
         } catch (err) {
           CowayApp.toast('Lỗi kết nối máy chủ quản trị.');
         }
@@ -312,17 +393,21 @@
 
       document.getElementById('btn-refresh-admin').addEventListener('click', loadAllAdmin);
 
-      /* ==================== TAB 1: BÁO CÁO TIẾN ĐỘ & XUẤT EXCEL ==================== */
+      /* ==================== TAB 1: BÁO CÁO TIẾN ĐỘ BẮT BUỘC (1-10) & TỰ CHỌN (11) ==================== */
       function buildHpSummaryRows() {
         const users = (adminData.users || []).filter(function (u) { return String(u.role) !== 'admin'; });
         const activeLessons = (adminData.lessons || []).filter(function (l) { return String(l.status || 'active') === 'active'; });
+        const reqLessons = activeLessons.filter(function (l) { return isRequiredCat(l.category_id); });
+        const optLessons = activeLessons.filter(function (l) { return !isRequiredCat(l.category_id); });
         const progress = adminData.progress || [];
 
         return users.map(function (u) {
           const myProg = progress.filter(function (p) { return String(p.hp_code).toUpperCase() === String(u.hp_code).toUpperCase(); });
           const passedSet = new Set(myProg.filter(function (p) { return String(p.pass_status) === 'PASS'; }).map(function (p) { return String(p.lesson_id); }));
-          const passedCount = activeLessons.filter(function (l) { return passedSet.has(String(l.lesson_id)); }).length;
-          const pct = activeLessons.length ? Math.round((passedCount / activeLessons.length) * 100) : 0;
+
+          const passedReqCount = reqLessons.filter(function (l) { return passedSet.has(String(l.lesson_id)); }).length;
+          const passedOptCount = optLessons.filter(function (l) { return passedSet.has(String(l.lesson_id)); }).length;
+          const reqPct = reqLessons.length ? Math.round((passedReqCount / reqLessons.length) * 100) : 0;
 
           const detailParts = myProg.map(function (p) {
             return (p.lesson_title || p.lesson_id) + ': ' + p.best_score + '% (' + p.pass_status + ', ' + p.attempts + ' lần)';
@@ -335,9 +420,11 @@
             created_date: String(u.created_date || '').slice(0, 10),
             first_study: String(u.first_study_date || '').slice(0, 10),
             last_study: String(u.last_study_date || '').slice(0, 16),
-            passed_count: passedCount,
-            total_lessons: activeLessons.length,
-            percent: pct,
+            passed_req: passedReqCount,
+            total_req: reqLessons.length,
+            req_percent: reqPct,
+            passed_opt: passedOptCount,
+            total_opt: optLessons.length,
             details: detailParts.join(' | ') || 'Chưa có bài thi'
           };
         });
@@ -353,7 +440,7 @@
         });
 
         if (!rows.length) {
-          tbody.appendChild(el('tr', {}, [el('td', { colspan: '7', className: 'text-muted', text: 'Chưa có dữ liệu học viên khớp bộ lọc.' })]));
+          tbody.appendChild(el('tr', {}, [el('td', { colspan: '8', className: 'text-muted', text: 'Chưa có dữ liệu học viên khớp bộ lọc.' })]));
           return;
         }
 
@@ -365,10 +452,14 @@
             el('td', { text: r.first_study || '—' }),
             el('td', { text: r.last_study || '—' }),
             el('td', {}, [el('span', {
-              className: r.percent === 100 ? 'badge badge-pass' : (r.passed_count > 0 ? 'badge badge-warn' : 'badge badge-idle'),
-              text: r.percent + '% (' + r.passed_count + '/' + r.total_lessons + ' bài)'
+              className: r.req_percent === 100 && r.total_req > 0 ? 'badge badge-pass' : (r.passed_req > 0 ? 'badge badge-warn' : 'badge badge-idle'),
+              text: r.req_percent + '% (' + r.passed_req + '/' + r.total_req + ' bài)'
             })]),
-            el('td', { style: 'max-width:340px;font-size:0.8rem', text: r.details })
+            el('td', {}, [el('span', {
+              className: 'badge badge-idle',
+              text: r.passed_opt + '/' + r.total_opt + ' bài'
+            })]),
+            el('td', { style: 'max-width:320px;font-size:0.8rem', text: r.details })
           ]);
           tbody.appendChild(tr);
         });
@@ -383,7 +474,6 @@
         };
         const lines = [headers.map(escapeCell).join(',')];
         matrix.forEach(function (row) { lines.push(row.map(escapeCell).join(',')); });
-        // Thêm BOM UTF-8 (\uFEFF) để Microsoft Excel mở đúng tiếng Việt có dấu
         const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -400,9 +490,18 @@
         const rows = buildHpSummaryRows();
         downloadCsvUtf8(
           'Coway_ELearning_Tien_Do_HP_' + new Date().toISOString().slice(0, 10) + '.csv',
-          ['Mã HP', 'Họ và tên', 'Đội nhóm', 'Ngày tạo mã HP', 'Ngày bắt đầu học', 'Ngày học gần nhất', 'Số bài Pass (>=85%)', 'Tổng số bài', 'Tiến độ (%)', 'Chi tiết điểm từng bài'],
+          [
+            'Mã HP', 'Họ và tên', 'Đội nhóm', 'Ngày tạo mã HP', 'Ngày bắt đầu học', 'Ngày học gần nhất',
+            'Số bài Bắt buộc Pass (1-10)', 'Tổng bài Bắt buộc (1-10)', 'Tiến độ Bắt buộc (%)',
+            'Trạng thái Khóa Bắt buộc', 'Kỹ năng mềm Tự chọn (Mục 11)', 'Chi tiết điểm từng bài'
+          ],
           rows.map(function (r) {
-            return [r.hp_code, r.full_name, r.team, r.created_date, r.first_study, r.last_study, r.passed_count, r.total_lessons, r.percent + '%', r.details];
+            const statusLabel = (r.total_req > 0 && r.req_percent === 100) ? 'HOÀN THÀNH 100%' : (r.passed_req > 0 ? 'Đang học' : 'Chưa hoàn thành');
+            return [
+              r.hp_code, r.full_name, r.team, r.created_date, r.first_study, r.last_study,
+              r.passed_req, r.total_req, r.req_percent + '%',
+              statusLabel, r.passed_opt + '/' + r.total_opt, r.details
+            ];
           })
         );
       });
@@ -412,7 +511,7 @@
         const logs = adminData.quiz_logs || [];
         downloadCsvUtf8(
           'Coway_ELearning_Chi_Tiet_Diem_Thi_' + new Date().toISOString().slice(0, 10) + '.csv',
-          ['Thời điểm nộp', 'Mã HP', 'Họ và tên', 'Mã bài', 'Tên bài học', 'Số câu đúng', 'Tổng câu hỏi', 'Điểm (%)', 'Kết quả', 'Thời gian học (giây)'],
+          ['Thời điểm nộp', 'Mã HP', 'Họ và tên', 'Mã bài', 'Tên bài học', 'Số câu đúng', 'Tổng câu đề thi', 'Điểm (%)', 'Kết quả', 'Thời gian học (giây)'],
           logs.map(function (g) {
             return [g.timestamp, g.hp_code, g.full_name, g.lesson_id, g.lesson_title, g.correct_count, g.total_questions, g.score_percent + '%', g.result, g.study_seconds];
           })
@@ -511,29 +610,207 @@
         }
       });
 
-      /* ==================== TAB 3: QUẢN LÝ BÀI HỌC & TRÌNH TẠO QUIZ ==================== */
+      /* ==================== TAB 3: ĐỌC FILE EXCEL (.XLSX) & QUẢN LÝ NGÂN HÀNG ĐỀ ==================== */
+      function stripAccents(str) {
+        return String(str || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/Đ/g, 'D')
+          .toLowerCase()
+          .trim();
+      }
+
+      function parseDifficultyValue(rawVal) {
+        const s = stripAccents(rawVal);
+        if (!s) return 'easy';
+        if ((s.indexOf('kho') !== -1 && s.indexOf('trung') === -1) || s === 'hard' || s === '3') return 'hard';
+        if (s.indexOf('trung') !== -1 || s.indexOf('kha') !== -1 || s === 'tb' || s === 'medium' || s === '2') return 'medium';
+        return 'easy';
+      }
+
+      function parseAnswerIndex(rawAns, options) {
+        const raw = String(rawAns || '').trim();
+        const s = stripAccents(raw).replace(/^dap an\s*/, '');
+        if (s === 'a' || s === '1') return 0;
+        if (s === 'b' || s === '2') return 1;
+        if (s === 'c' || s === '3') return 2;
+        if (s === 'd' || s === '4') return 3;
+        const matchIdx = options.findIndex(function (opt) {
+          return opt && stripAccents(opt) === stripAccents(raw);
+        });
+        return matchIdx >= 0 ? matchIdx : 0;
+      }
+
+      document.getElementById('excel-file-input').addEventListener('change', function (ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        if (typeof XLSX === 'undefined') {
+          CowayApp.toast('Thư viện đọc Excel đang tải, vui lòng thử lại sau 2 giây.');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (loadEv) {
+          try {
+            const data = new Uint8Array(loadEv.target.result);
+            const wb = XLSX.read(data, { type: 'array' });
+            const targetSheetName = wb.SheetNames.find(function (n) {
+              return stripAccents(n).indexOf('ngan_hang') !== -1 || stripAccents(n).indexOf('cau_hoi') !== -1;
+            }) || wb.SheetNames[0];
+
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[targetSheetName], { header: 1, defval: '' });
+            if (!rows || rows.length < 2) {
+              CowayApp.toast('File Excel chưa có dữ liệu câu hỏi.');
+              return;
+            }
+
+            // Tự động nhận diện vị trí cột theo dòng tiêu đề
+            let headerRowIdx = 0;
+            let colMap = { q: -1, a: -1, b: -1, c: -1, d: -1, ans: -1, lvl: -1 };
+
+            for (let r = 0; r < Math.min(6, rows.length); r++) {
+              const normCols = rows[r].map(stripAccents);
+              const qIdx = normCols.findIndex(function (c) { return c.indexOf('cau hoi') !== -1 || c === 'question'; });
+              if (qIdx !== -1) {
+                headerRowIdx = r;
+                colMap.q = qIdx;
+                normCols.forEach(function (c, idx) {
+                  if (c === 'dap an a' || c === 'a' || c === 'option a') colMap.a = idx;
+                  else if (c === 'dap an b' || c === 'b' || c === 'option b') colMap.b = idx;
+                  else if (c === 'dap an c' || c === 'c' || c === 'option c') colMap.c = idx;
+                  else if (c === 'dap an d' || c === 'd' || c === 'option d') colMap.d = idx;
+                  else if (c.indexOf('dap an dung') !== -1 || c.indexOf('correct') !== -1) colMap.ans = idx;
+                  else if (c.indexOf('muc do') !== -1 || c.indexOf('do kho') !== -1 || c.indexOf('level') !== -1) colMap.lvl = idx;
+                });
+                break;
+              }
+            }
+
+            // Dự phòng theo thứ tự cột nếu người dùng đổi tên tiêu đề
+            if (colMap.q === -1) {
+              const hasStt = rows[0].length >= 8;
+              const offset = hasStt ? 1 : 0;
+              colMap = { q: offset, a: offset + 1, b: offset + 2, c: offset + 3, d: offset + 4, ans: offset + 5, lvl: offset + 6 };
+            } else {
+              if (colMap.a === -1) colMap.a = colMap.q + 1;
+              if (colMap.b === -1) colMap.b = colMap.q + 2;
+              if (colMap.c === -1) colMap.c = colMap.q + 3;
+              if (colMap.d === -1) colMap.d = colMap.q + 4;
+              if (colMap.ans === -1) colMap.ans = colMap.q + 5;
+              if (colMap.lvl === -1) colMap.lvl = colMap.q + 6;
+            }
+
+            const imported = [];
+            for (let i = headerRowIdx + 1; i < rows.length; i++) {
+              const row = rows[i];
+              const qText = CowayApp.sanitizeText(row[colMap.q]);
+              if (!qText) continue;
+
+              const opts = [
+                CowayApp.sanitizeText(row[colMap.a]) || '—',
+                CowayApp.sanitizeText(row[colMap.b]) || '—',
+                CowayApp.sanitizeText(row[colMap.c]) || '—',
+                CowayApp.sanitizeText(row[colMap.d]) || '—'
+              ];
+              imported.push({
+                q: qText,
+                options: opts,
+                answer: parseAnswerIndex(row[colMap.ans], opts),
+                level: parseDifficultyValue(row[colMap.lvl])
+              });
+            }
+
+            if (!imported.length) {
+              CowayApp.toast('Không tìm thấy dòng câu hỏi hợp lệ trong file Excel.');
+              return;
+            }
+
+            const mode = document.getElementById('excel-import-mode').value;
+            if (mode === 'append') {
+              quizDraft = quizDraft.filter(function (x) { return CowayApp.sanitizeText(x.q) !== ''; }).concat(imported);
+            } else {
+              quizDraft = imported;
+            }
+
+            renderQuizBuilder();
+            CowayApp.toast('Đã nạp thành công ' + imported.length + ' câu hỏi từ Excel!');
+            ev.target.value = '';
+          } catch (err) {
+            CowayApp.toast('Không đọc được file Excel. Vui lòng kiểm tra định dạng .xlsx.');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
       function renderQuizBuilder() {
         const host = document.getElementById('quiz-builder-list');
+        const statsHost = document.getElementById('bank-stats-bar');
         clearEl(host);
+        clearEl(statsHost);
+
+        const validQs = quizDraft.filter(function (q) { return CowayApp.sanitizeText(q.q) !== ''; });
         const total = quizDraft.length;
-        const needed = total ? Math.ceil(0.85 * total) : 0;
-        document.getElementById('quiz-math-hint').textContent = total
-          ? ('Hiện có ' + total + ' câu hỏi → Học viên cần trả lời đúng tối thiểu ' + needed + '/' + total + ' câu (' + Math.round((needed / total) * 1000) / 10 + '%) để đạt mốc Pass 85%.')
-          : 'Gợi ý: Nên tạo từ 7 đến 10 câu hỏi mỗi bài để học viên được phép sai tối đa 1 câu mà vẫn đủ trên 85%.';
+        const cEasy = quizDraft.filter(function (q) { return (q.level || 'easy') === 'easy'; }).length;
+        const cMed = quizDraft.filter(function (q) { return q.level === 'medium'; }).length;
+        const cHard = quizDraft.filter(function (q) { return q.level === 'hard'; }).length;
+
+        statsHost.appendChild(el('span', { className: 'badge badge-idle', text: 'Tổng ngân hàng: ' + total + ' câu' }));
+        statsHost.appendChild(el('span', { className: 'badge badge-pass', text: 'Dễ: ' + cEasy }));
+        statsHost.appendChild(el('span', { className: 'badge badge-warn', text: 'TB - Khá: ' + cMed }));
+        statsHost.appendChild(el('span', { className: 'badge badge-danger', text: 'Khó: ' + cHard }));
+
+        const cfg = getCurrentQuizSettings();
+        const quotas = computeQuotas(cfg.count, cfg.easy, cfg.medium, cfg.hard);
+        const drawCount = Math.min(validQs.length || cfg.count, cfg.count);
+        const minPass = Math.ceil((cfg.pass / 100) * drawCount);
+
+        let warningText = '';
+        if (validQs.length >= cfg.count) {
+          const shortParts = [];
+          if (cEasy < quotas.easy) shortParts.push('thiếu ' + (quotas.easy - cEasy) + ' câu Dễ');
+          if (cMed < quotas.medium) shortParts.push('thiếu ' + (quotas.medium - cMed) + ' câu TB-Khá');
+          if (cHard < quotas.hard) shortParts.push('thiếu ' + (quotas.hard - cHard) + ' câu Khó');
+          if (shortParts.length) {
+            warningText = ' (Lưu ý: Ngân hàng đang ' + shortParts.join(', ') + ' — hệ thống sẽ tự bù từ nhóm còn dư).';
+          }
+        }
+
+        document.getElementById('quiz-math-hint').textContent =
+          'Cấu hình mỗi đề rút ngẫu nhiên ' + cfg.count + ' câu (' + quotas.easy + ' Dễ • ' + quotas.medium + ' TB-Khá • ' + quotas.hard + ' Khó) → Học viên cần đúng tối thiểu ' + minPass + '/' + drawCount + ' câu (≥' + cfg.pass + '%).' + warningText;
 
         quizDraft.forEach(function (item, idx) {
+          item.level = item.level || 'easy';
           const card = el('div', { className: 'q-card' });
-          const head = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem' }, [
-            el('strong', { style: 'font-size:0.84rem', text: 'Câu hỏi ' + (idx + 1) }),
-            el('button', {
-              type: 'button',
-              className: 'btn btn-danger btn-sm',
-              text: 'Xóa câu',
-              onClick: function () {
-                quizDraft.splice(idx, 1);
-                renderQuizBuilder();
-              }
-            })
+          const head = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.45rem' }, [
+            el('strong', { style: 'font-size:0.84rem', text: 'Câu #' + (idx + 1) }),
+            el('div', { style: 'display:flex;gap:0.4rem;align-items:center' }, [
+              el('select', {
+                className: 'form-control',
+                style: 'width:auto;padding:0.25rem 0.5rem;font-size:0.78rem',
+                onChange: function (e) {
+                  item.level = e.target.value;
+                  renderQuizBuilder();
+                }
+              }, [
+                { v: 'easy', t: 'Mức: Dễ' },
+                { v: 'medium', t: 'Mức: Trung bình khá' },
+                { v: 'hard', t: 'Mức: Khó' }
+              ].map(function (lv) {
+                const o = el('option', { value: lv.v, text: lv.t });
+                if (item.level === lv.v) o.selected = true;
+                return o;
+              })),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-danger btn-sm',
+                text: 'Xóa',
+                onClick: function () {
+                  quizDraft.splice(idx, 1);
+                  renderQuizBuilder();
+                }
+              })
+            ])
           ]);
 
           const qInput = el('input', {
@@ -575,14 +852,21 @@
       }
 
       document.getElementById('btn-add-question').addEventListener('click', function () {
-        quizDraft.push({ q: '', options: ['', '', '', ''], answer: 0 });
+        quizDraft.push({ q: '', options: ['', '', '', ''], answer: 0, level: 'easy' });
+        renderQuizBuilder();
+      });
+
+      document.getElementById('btn-clear-questions').addEventListener('click', function () {
+        if (!quizDraft.length) return;
+        if (!confirm('Xóa toàn bộ câu hỏi đang có trong khung soạn thảo này?')) return;
+        quizDraft = [];
         renderQuizBuilder();
       });
 
       function resetLessonForm() {
         document.getElementById('lesson-form').reset();
         document.getElementById('l-id').value = '';
-        quizDraft = [{ q: '', options: ['', '', '', ''], answer: 0 }];
+        quizDraft = [{ q: '', options: ['', '', '', ''], answer: 0, level: 'easy' }];
         renderQuizBuilder();
       }
       document.getElementById('btn-reset-lesson').addEventListener('click', resetLessonForm);
@@ -599,13 +883,21 @@
         lessons.forEach(function (l) {
           let qArr = [];
           try { qArr = JSON.parse(l.quiz_json || '[]'); } catch (e) {}
+          const cE = qArr.filter(function (q) { return (q.level || 'easy') === 'easy'; }).length;
+          const cM = qArr.filter(function (q) { return q.level === 'medium'; }).length;
+          const cH = qArr.filter(function (q) { return q.level === 'hard'; }).length;
+
           const item = el('div', { className: 'news-item' }, [
-            el('span', { className: 'text-muted', style: 'font-size:0.76rem;font-weight:700', text: l.category_name }),
+            el('span', {
+              className: 'text-muted',
+              style: 'font-size:0.76rem;font-weight:700',
+              text: l.category_name + (isRequiredCat(l.category_id) ? '' : ' • [Không bắt buộc]')
+            }),
             el('div', { style: 'font-weight:700;margin:0.15rem 0', text: l.title }),
             el('div', {
               className: 'text-muted',
               style: 'font-size:0.8rem;margin-bottom:0.45rem',
-              text: 'YouTube ID: ' + l.youtube_id + ' • Ngắt: ' + (l.manual_checkpoints ? ('Mốc ' + l.manual_checkpoints) : (l.checkpoint_interval + 's/lần')) + ' • ' + qArr.length + ' câu hỏi'
+              text: 'YouTube ID: ' + l.youtube_id + ' • Ngân hàng: ' + qArr.length + ' câu (' + cE + ' Dễ / ' + cM + ' TB-Khá / ' + cH + ' Khó)'
             }),
             el('div', { style: 'display:flex;gap:0.4rem' }, [
               el('button', {
@@ -621,7 +913,9 @@
                   document.getElementById('l-dur').value = l.duration_sec || 720;
                   document.getElementById('l-interval').value = l.checkpoint_interval || 60;
                   document.getElementById('l-manual-cp').value = l.manual_checkpoints || '';
-                  quizDraft = qArr.length ? qArr : [];
+                  quizDraft = qArr.length ? qArr.map(function (q) {
+                    return { q: q.q, options: q.options || ['', '', '', ''], answer: Number(q.answer || 0), level: q.level || 'easy' };
+                  }) : [];
                   renderQuizBuilder();
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
@@ -648,7 +942,8 @@
           return {
             q: CowayApp.sanitizeText(q.q),
             options: (q.options || []).map(function (o) { return CowayApp.sanitizeText(o) || '—'; }),
-            answer: Number(q.answer || 0)
+            answer: Number(q.answer || 0),
+            level: q.level || 'easy'
           };
         });
 
@@ -667,13 +962,13 @@
 
         const res = await CowayApp.apiCall('admin_save_lesson', { lesson: lessonPayload });
         if (res && res.ok) {
-          CowayApp.toast('Đã lưu bài học & đề kiểm tra.');
+          CowayApp.toast('Đã lưu bài học & ngân hàng ' + cleanQuiz.length + ' câu hỏi!');
           resetLessonForm();
           loadAllAdmin();
         }
       });
 
-      /* ==================== TAB 4: TIN TỨC, THAM KHẢO & CÀI ĐẶT ==================== */
+      /* ==================== TAB 4: TIN TỨC & CÀI ĐẶT TỶ LỆ ĐỀ NGẪU NHIÊN ==================== */
       function renderNewsAdmin() {
         const host = document.getElementById('admin-news-list');
         clearEl(host);
@@ -718,25 +1013,67 @@
         }
       });
 
+      function updateRatioPreview() {
+        const cnt = Math.max(1, Number(document.getElementById('s-qcount').value || 20));
+        const ePct = Math.max(0, Number(document.getElementById('s-easy').value || 0));
+        const mPct = Math.max(0, Number(document.getElementById('s-med').value || 0));
+        const hPct = Math.max(0, Number(document.getElementById('s-hard').value || 0));
+        const sum = ePct + mPct + hPct;
+        const noteEl = document.getElementById('ratio-preview-note');
+
+        if (sum !== 100) {
+          noteEl.style.color = 'var(--cw-danger)';
+          noteEl.textContent = '⚠ Tổng tỷ lệ hiện tại là ' + sum + '% (Cần điều chỉnh cho đúng bằng 100%).';
+          return;
+        }
+        const q = computeQuotas(cnt, ePct, mPct, hPct);
+        noteEl.style.color = 'var(--cw-primary-dark)';
+        noteEl.textContent = '✓ Phân bổ mỗi đề ' + cnt + ' câu: ' + q.easy + ' câu Dễ + ' + q.medium + ' câu Trung bình khá + ' + q.hard + ' câu Khó.';
+      }
+
+      ['s-qcount', 's-easy', 's-med', 's-hard'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', updateRatioPreview);
+      });
+
       function fillSettingsForm() {
         const s = adminData.settings || {};
         document.getElementById('s-title').value = s.welcome_title || 'Welcome! Coway E-Learning';
         document.getElementById('s-sub').value = s.welcome_subtitle || '';
         document.getElementById('s-pass').value = s.pass_threshold || '85';
         document.getElementById('s-email').value = s.notify_email || 'ducluong1990@gmail.com';
+        document.getElementById('s-qcount').value = s.quiz_question_count || '20';
+        document.getElementById('s-easy').value = s.quiz_ratio_easy !== undefined && s.quiz_ratio_easy !== '' ? s.quiz_ratio_easy : '60';
+        document.getElementById('s-med').value = s.quiz_ratio_medium !== undefined && s.quiz_ratio_medium !== '' ? s.quiz_ratio_medium : '25';
+        document.getElementById('s-hard').value = s.quiz_ratio_hard !== undefined && s.quiz_ratio_hard !== '' ? s.quiz_ratio_hard : '15';
+        updateRatioPreview();
       }
 
       document.getElementById('settings-form').addEventListener('submit', async function (ev) {
         ev.preventDefault();
+        const ePct = Number(document.getElementById('s-easy').value || 0);
+        const mPct = Number(document.getElementById('s-med').value || 0);
+        const hPct = Number(document.getElementById('s-hard').value || 0);
+        if (ePct + mPct + hPct !== 100) {
+          CowayApp.toast('Tổng tỷ lệ % Dễ + TB-Khá + Khó phải bằng đúng 100%.');
+          return;
+        }
+
         const res = await CowayApp.apiCall('admin_save_settings', {
           settings: {
             welcome_title: CowayApp.sanitizeText(document.getElementById('s-title').value),
             welcome_subtitle: CowayApp.sanitizeText(document.getElementById('s-sub').value),
             pass_threshold: String(document.getElementById('s-pass').value || '85'),
-            notify_email: CowayApp.sanitizeText(document.getElementById('s-email').value)
+            notify_email: CowayApp.sanitizeText(document.getElementById('s-email').value),
+            quiz_question_count: String(Math.max(1, Number(document.getElementById('s-qcount').value || 20))),
+            quiz_ratio_easy: String(ePct),
+            quiz_ratio_medium: String(mPct),
+            quiz_ratio_hard: String(hPct)
           }
         });
-        if (res && res.ok) CowayApp.toast('Đã cập nhật cấu hình hệ thống.');
+        if (res && res.ok) {
+          CowayApp.toast('Đã cập nhật cấu hình đề ngẫu nhiên & hệ thống.');
+          loadAllAdmin();
+        }
       });
 
       resetLessonForm();

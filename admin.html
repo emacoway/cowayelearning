@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.youtube.com https://*.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.youtube.com https://*.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self';">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Quản Trị Hệ Thống — Coway Vina E-Learning Admin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="app-header" class="site-header"></header>
+
+  <main class="main-wrap">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem">
+      <div>
+        <h1 class="card-title" style="font-size:1.3rem;margin:0">Quản trị Coway E-Learning</h1>
+        <p class="text-muted">Quản lý tài khoản HP, bài học video, điểm dừng 45–75s, đề kiểm tra 85% và xuất báo cáo.</p>
+      </div>
+      <button type="button" id="btn-refresh-admin" class="btn btn-outline btn-sm">↻ Làm mới dữ liệu</button>
+    </div>
+
+    <div class="tab-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="tab-reports">1. Tiến độ & Điểm số HP</button>
+      <button type="button" class="tab-btn" data-tab="tab-users">2. Tài khoản HP</button>
+      <button type="button" class="tab-btn" data-tab="tab-lessons">3. Video & Đề kiểm tra</button>
+      <button type="button" class="tab-btn" data-tab="tab-news">4. Tin tức, Hub & Cài đặt</button>
+    </div>
+
+    <!-- TAB 1: BÁO CÁO TIẾN ĐỘ & XUẤT EXCEL -->
+    <section id="tab-reports" class="admin-pane card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem">
+        <input type="text" id="filter-hp" class="form-control" style="max-width:300px" placeholder="Tìm theo Mã HP, Họ tên hoặc Đội nhóm...">
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
+          <button type="button" id="btn-export-summary" class="btn btn-primary btn-sm">⬇ Xuất Excel Tổng hợp Tiến độ HP</button>
+          <button type="button" id="btn-export-logs" class="btn btn-outline btn-sm">⬇ Xuất Excel Chi tiết Lịch sử Thi</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã HP</th>
+              <th>Họ và tên</th>
+              <th>Ngày tạo mã</th>
+              <th>Bắt đầu học</th>
+              <th>Học gần nhất</th>
+              <th>Tiến độ Pass (≥85%)</th>
+              <th>Chi tiết điểm từng bài</th>
+            </tr>
+          </thead>
+          <tbody id="report-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: QUẢN LÝ TÀI KHOẢN HP -->
+    <section id="tab-users" class="admin-pane" style="display:none">
+      <div class="split-grid">
+        <div class="card">
+          <h2 class="card-title">Thêm / Cập nhật tài khoản HP</h2>
+          <form id="user-form">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+              <div class="form-group">
+                <label class="form-label">Mã HP *</label>
+                <input type="text" id="u-code" class="form-control" required placeholder="VD: HP015">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Mật khẩu *</label>
+                <input type="text" id="u-pass" class="form-control" placeholder="Mặc định: 123456">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Họ và tên HP *</label>
+              <input type="text" id="u-name" class="form-control" required placeholder="Nguyễn Văn A">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem">
+              <div class="form-group">
+                <label class="form-label">Ngày tạo mã HP</label>
+                <input type="date" id="u-date" class="form-control">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Đội nhóm / HM</label>
+                <input type="text" id="u-team" class="form-control" placeholder="Team HM...">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Quyền</label>
+                <select id="u-role" class="form-control">
+                  <option value="hp">Học viên HP</option>
+                  <option value="admin">Quản trị Admin</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Lưu tài khoản HP</button>
+          </form>
+
+          <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px dashed var(--cw-border)">
+            <h3 class="card-title">Nhập nhanh nhiều HP cùng lúc (Copy từ Excel)</h3>
+            <p class="text-muted" style="margin-bottom:0.5rem">Mỗi dòng 1 HP theo thứ tự: <code>Mã_HP, Họ_tên, Mật_khẩu, Ngày_tạo_mã(YYYY-MM-DD), Đội_nhóm</code></p>
+            <textarea id="bulk-users-text" class="form-control" rows="3" placeholder="HP002, Trần Thị B, 123456, 2026-12-15, Team HM01"></textarea>
+            <button type="button" id="btn-bulk-import" class="btn btn-outline btn-sm" style="margin-top:0.5rem">Nhập danh sách hàng loạt</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Danh sách tài khoản hiện có</h2>
+          <div class="table-wrap" style="max-height:480px;overflow-y:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã HP</th>
+                  <th>Họ tên</th>
+                  <th>Ngày tạo</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: QUẢN LÝ BÀI HỌC VIDEO, MỐC DỪNG & ĐỀ KIỂM TRA -->
+    <section id="tab-lessons" class="admin-pane" style="display:none">
+      <div class="split-grid">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem">
+            <h2 class="card-title" style="margin:0">Soạn bài học Video & Đề kiểm tra</h2>
+            <button type="button" id="btn-reset-lesson" class="btn btn-outline btn-sm">+ Tạo bài mới</button>
+          </div>
+
+          <form id="lesson-form">
+            <input type="hidden" id="l-id">
+            <div style="display:grid;grid-template-columns:1.4fr 0.6fr;gap:0.75rem">
+              <div class="form-group">
+                <label class="form-label">Thuộc Chuyên đề (1–11) *</label>
+                <select id="l-cat" class="form-control"></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Thứ tự hiển thị</label>
+                <input type="number" id="l-order" class="form-control" value="1" min="1">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tên bài học *</label>
+              <input type="text" id="l-title" class="form-control" required placeholder="VD: Máy lọc nước Coway Villaem II (CHP-18AR)">
+            </div>
+
+            <div style="display:grid;grid-template-columns:1.3fr 0.7fr;gap:0.75rem">
+              <div class="form-group">
+                <label class="form-label">Link YouTube hoặc Video ID *</label>
+                <input type="text" id="l-yt" class="form-control" required placeholder="https://youtu.be/...">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Thời lượng ước tính (giây)</label>
+                <input type="number" id="l-dur" class="form-control" value="900" min="30">
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:0.8fr 1.2fr;gap:0.75rem">
+              <div class="form-group">
+                <label class="form-label">Ngắt tự động mỗi (45–75s)</label>
+                <input type="number" id="l-interval" class="form-control" value="60" min="45" max="75">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Hoặc nhập mốc giây dừng cụ thể</label>
+                <input type="text" id="l-manual-cp" class="form-control" placeholder="Bỏ trống = tự động, hoặc nhập: 55, 120, 185">
+              </div>
+            </div>
+
+            <!-- Trình tạo câu hỏi kiểm tra trực quan -->
+            <div style="margin-top:0.75rem;padding-top:0.85rem;border-top:1px dashed var(--cw-border)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem">
+                <label class="form-label" style="margin:0">Danh sách câu hỏi kiểm tra cuối bài</label>
+                <button type="button" id="btn-add-question" class="btn btn-outline btn-sm">+ Thêm câu hỏi</button>
+              </div>
+              <p id="quiz-math-hint" class="text-muted" style="margin-bottom:0.75rem;font-size:0.8rem"></p>
+              <div id="quiz-builder-list"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.75rem">Lưu Bài Học & Đề Kiểm Tra</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Danh sách bài học đã tạo</h2>
+          <div id="admin-lessons-list" style="max-height:620px;overflow-y:auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TIN TỨC, Ô THAM KHẢO & CÀI ĐẶT CỔNG CHÀO -->
+    <section id="tab-news" class="admin-pane" style="display:none">
+      <div class="split-grid">
+        <div class="card">
+          <h2 class="card-title">Đăng Tin tức mới hoặc Link Ô Tham Khảo</h2>
+          <form id="news-form">
+            <input type="hidden" id="n-id">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+              <div class="form-group">
+                <label class="form-label">Phân loại</label>
+                <select id="n-type" class="form-control">
+                  <option value="news">Bản tin cho HP</option>
+                  <option value="ref">Tài liệu Ô Tham Khảo</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nhãn chuyên mục</label>
+                <input type="text" id="n-tag" class="form-control" value="Thông báo mới">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tiêu đề *</label>
+              <input type="text" id="n-title" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tóm tắt ngắn (1–2 dòng)</label>
+              <input type="text" id="n-sum" class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nội dung bài viết (hoặc đường link https://... nếu là Ô Tham khảo) *</label>
+              <textarea id="n-content" class="form-control" rows="4" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Đăng lên hệ thống</button>
+          </form>
+
+          <div id="admin-news-list" style="margin-top:1rem"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Cấu hình Cổng chào & Email nhận điểm thi</h2>
+          <form id="settings-form">
+            <div class="form-group">
+              <label class="form-label">Tiêu đề màn hình khi chưa đăng nhập</label>
+              <input type="text" id="s-title" class="form-control" value="Welcome! Coway E-Learning">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mô tả phụ cổng chào</label>
+              <input type="text" id="s-sub" class="form-control">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+              <div class="form-group">
+                <label class="form-label">Ngưỡng điểm Pass (%)</label>
+                <input type="number" id="s-pass" class="form-control" value="85" min="50" max="100">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email nhận báo cáo</label>
+                <input type="email" id="s-email" class="form-control" value="ducluong1990@gmail.com">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Lưu cấu hình</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script src="common.js"></script>
+  <script>
+    (function () {
+      const sess = CowayApp.requireAuth(true);
+      if (!sess) return;
+      CowayApp.mountShell('admin');
+
+      const el = CowayApp.el;
+      const clearEl = CowayApp.clearEl;
+
+      let adminData = null;
+      let quizDraft = [];
+
+      // Điều hướng Tab Admin
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+          document.querySelectorAll('.admin-pane').forEach(function (p) { p.style.display = 'none'; });
+          btn.classList.add('active');
+          document.getElementById(btn.getAttribute('data-tab')).style.display = 'block';
+        });
+      });
+
+      document.getElementById('u-date').value = new Date().toISOString().slice(0, 10);
+
+      // Nạp 11 chuyên đề vào ô chọn
+      const catSelect = document.getElementById('l-cat');
+      CowayApp.DEFAULT_CATEGORIES.forEach(function (c) {
+        catSelect.appendChild(el('option', { value: c.id, text: c.name }));
+      });
+
+      async function loadAllAdmin() {
+        try {
+          const res = await CowayApp.apiCall('admin_get_all', {});
+          if (!res || !res.ok) {
+            CowayApp.toast((res && res.message) || 'Không tải được dữ liệu quản trị.');
+            return;
+          }
+          adminData = res;
+          renderReportTable();
+          renderUsersTable();
+          renderLessonsAdmin();
+          renderNewsAdmin();
+          fillSettingsForm();
+        } catch (err) {
+          CowayApp.toast('Lỗi kết nối máy chủ quản trị.');
+        }
+      }
+
+      document.getElementById('btn-refresh-admin').addEventListener('click', loadAllAdmin);
+
+      /* ==================== TAB 1: BÁO CÁO TIẾN ĐỘ & XUẤT EXCEL ==================== */
+      function buildHpSummaryRows() {
+        const users = (adminData.users || []).filter(function (u) { return String(u.role) !== 'admin'; });
+        const activeLessons = (adminData.lessons || []).filter(function (l) { return String(l.status || 'active') === 'active'; });
+        const progress = adminData.progress || [];
+
+        return users.map(function (u) {
+          const myProg = progress.filter(function (p) { return String(p.hp_code).toUpperCase() === String(u.hp_code).toUpperCase(); });
+          const passedSet = new Set(myProg.filter(function (p) { return String(p.pass_status) === 'PASS'; }).map(function (p) { return String(p.lesson_id); }));
+          const passedCount = activeLessons.filter(function (l) { return passedSet.has(String(l.lesson_id)); }).length;
+          const pct = activeLessons.length ? Math.round((passedCount / activeLessons.length) * 100) : 0;
+
+          const detailParts = myProg.map(function (p) {
+            return (p.lesson_title || p.lesson_id) + ': ' + p.best_score + '% (' + p.pass_status + ', ' + p.attempts + ' lần)';
+          });
+
+          return {
+            hp_code: u.hp_code,
+            full_name: u.full_name,
+            team: u.team || '',
+            created_date: String(u.created_date || '').slice(0, 10),
+            first_study: String(u.first_study_date || '').slice(0, 10),
+            last_study: String(u.last_study_date || '').slice(0, 16),
+            passed_count: passedCount,
+            total_lessons: activeLessons.length,
+            percent: pct,
+            details: detailParts.join(' | ') || 'Chưa có bài thi'
+          };
+        });
+      }
+
+      function renderReportTable() {
+        const tbody = document.getElementById('report-tbody');
+        clearEl(tbody);
+        const keyword = CowayApp.sanitizeText(document.getElementById('filter-hp').value).toLowerCase();
+        const rows = buildHpSummaryRows().filter(function (r) {
+          if (!keyword) return true;
+          return (r.hp_code + ' ' + r.full_name + ' ' + r.team).toLowerCase().indexOf(keyword) !== -1;
+        });
+
+        if (!rows.length) {
+          tbody.appendChild(el('tr', {}, [el('td', { colspan: '7', className: 'text-muted', text: 'Chưa có dữ liệu học viên khớp bộ lọc.' })]));
+          return;
+        }
+
+        rows.forEach(function (r) {
+          const tr = el('tr', {}, [
+            el('td', {}, [el('strong', { text: r.hp_code })]),
+            el('td', { text: r.full_name + (r.team ? ' (' + r.team + ')' : '') }),
+            el('td', { text: r.created_date || '—' }),
+            el('td', { text: r.first_study || '—' }),
+            el('td', { text: r.last_study || '—' }),
+            el('td', {}, [el('span', {
+              className: r.percent === 100 ? 'badge badge-pass' : (r.passed_count > 0 ? 'badge badge-warn' : 'badge badge-idle'),
+              text: r.percent + '% (' + r.passed_count + '/' + r.total_lessons + ' bài)'
+            })]),
+            el('td', { style: 'max-width:340px;font-size:0.8rem', text: r.details })
+          ]);
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('filter-hp').addEventListener('input', renderReportTable);
+
+      function downloadCsvUtf8(filename, headers, matrix) {
+        const escapeCell = function (v) {
+          const s = String(v === null || v === undefined ? '' : v).replace(/"/g, '""');
+          return '"' + s + '"';
+        };
+        const lines = [headers.map(escapeCell).join(',')];
+        matrix.forEach(function (row) { lines.push(row.map(escapeCell).join(',')); });
+        // Thêm BOM UTF-8 (\uFEFF) để Microsoft Excel mở đúng tiếng Việt có dấu
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('btn-export-summary').addEventListener('click', function () {
+        if (!adminData) return;
+        const rows = buildHpSummaryRows();
+        downloadCsvUtf8(
+          'Coway_ELearning_Tien_Do_HP_' + new Date().toISOString().slice(0, 10) + '.csv',
+          ['Mã HP', 'Họ và tên', 'Đội nhóm', 'Ngày tạo mã HP', 'Ngày bắt đầu học', 'Ngày học gần nhất', 'Số bài Pass (>=85%)', 'Tổng số bài', 'Tiến độ (%)', 'Chi tiết điểm từng bài'],
+          rows.map(function (r) {
+            return [r.hp_code, r.full_name, r.team, r.created_date, r.first_study, r.last_study, r.passed_count, r.total_lessons, r.percent + '%', r.details];
+          })
+        );
+      });
+
+      document.getElementById('btn-export-logs').addEventListener('click', function () {
+        if (!adminData) return;
+        const logs = adminData.quiz_logs || [];
+        downloadCsvUtf8(
+          'Coway_ELearning_Chi_Tiet_Diem_Thi_' + new Date().toISOString().slice(0, 10) + '.csv',
+          ['Thời điểm nộp', 'Mã HP', 'Họ và tên', 'Mã bài', 'Tên bài học', 'Số câu đúng', 'Tổng câu hỏi', 'Điểm (%)', 'Kết quả', 'Thời gian học (giây)'],
+          logs.map(function (g) {
+            return [g.timestamp, g.hp_code, g.full_name, g.lesson_id, g.lesson_title, g.correct_count, g.total_questions, g.score_percent + '%', g.result, g.study_seconds];
+          })
+        );
+      });
+
+      /* ==================== TAB 2: QUẢN LÝ TÀI KHOẢN HP ==================== */
+      function renderUsersTable() {
+        const tbody = document.getElementById('users-tbody');
+        clearEl(tbody);
+        (adminData.users || []).forEach(function (u) {
+          const tr = el('tr', {}, [
+            el('td', {}, [el('strong', { text: u.hp_code })]),
+            el('td', { text: u.full_name + (u.role === 'admin' ? ' [Admin]' : '') }),
+            el('td', { text: String(u.created_date || '').slice(0, 10) }),
+            el('td', {}, [
+              el('button', {
+                type: 'button',
+                className: 'btn btn-outline btn-sm',
+                style: 'margin-right:0.35rem',
+                text: 'Sửa',
+                onClick: function () {
+                  document.getElementById('u-code').value = u.hp_code;
+                  document.getElementById('u-name').value = u.full_name;
+                  document.getElementById('u-pass').value = u.password || '';
+                  document.getElementById('u-date').value = String(u.created_date || '').slice(0, 10);
+                  document.getElementById('u-team').value = u.team || '';
+                  document.getElementById('u-role').value = u.role === 'admin' ? 'admin' : 'hp';
+                }
+              }),
+              u.hp_code !== 'ADMIN' ? el('button', {
+                type: 'button',
+                className: 'btn btn-danger btn-sm',
+                text: 'Xóa',
+                onClick: async function () {
+                  if (!confirm('Xóa tài khoản ' + u.hp_code + '?')) return;
+                  await CowayApp.apiCall('admin_delete_user', { hp_code: u.hp_code });
+                  CowayApp.toast('Đã xóa ' + u.hp_code);
+                  loadAllAdmin();
+                }
+              }) : null
+            ])
+          ]);
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('user-form').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        const userObj = {
+          hp_code: CowayApp.sanitizeText(document.getElementById('u-code').value).toUpperCase(),
+          full_name: CowayApp.sanitizeText(document.getElementById('u-name').value),
+          password: document.getElementById('u-pass').value.trim() || '123456',
+          created_date: document.getElementById('u-date').value,
+          team: CowayApp.sanitizeText(document.getElementById('u-team').value),
+          role: document.getElementById('u-role').value,
+          status: 'active'
+        };
+        const res = await CowayApp.apiCall('admin_save_user', { user: userObj });
+        if (res && res.ok) {
+          CowayApp.toast('Đã lưu tài khoản ' + userObj.hp_code);
+          document.getElementById('user-form').reset();
+          document.getElementById('u-date').value = new Date().toISOString().slice(0, 10);
+          loadAllAdmin();
+        }
+      });
+
+      document.getElementById('btn-bulk-import').addEventListener('click', async function () {
+        const raw = document.getElementById('bulk-users-text').value.trim();
+        if (!raw) return;
+        const today = new Date().toISOString().slice(0, 10);
+        const list = [];
+        raw.split(/\r?\n/).forEach(function (line) {
+          const parts = line.split(/[,\t]/).map(function (s) { return CowayApp.sanitizeText(s); });
+          if (parts[0] && parts[1]) {
+            list.push({
+              hp_code: parts[0].toUpperCase(),
+              full_name: parts[1],
+              password: parts[2] || '123456',
+              created_date: parts[3] || today,
+              team: parts[4] || '',
+              role: 'hp',
+              status: 'active'
+            });
+          }
+        });
+        if (!list.length) {
+          CowayApp.toast('Chưa đúng định dạng Mã_HP, Họ_tên...');
+          return;
+        }
+        const res = await CowayApp.apiCall('admin_bulk_users', { users: list });
+        if (res && res.ok) {
+          CowayApp.toast('Đã nhập thành công ' + list.length + ' tài khoản HP.');
+          document.getElementById('bulk-users-text').value = '';
+          loadAllAdmin();
+        }
+      });
+
+      /* ==================== TAB 3: QUẢN LÝ BÀI HỌC & TRÌNH TẠO QUIZ ==================== */
+      function renderQuizBuilder() {
+        const host = document.getElementById('quiz-builder-list');
+        clearEl(host);
+        const total = quizDraft.length;
+        const needed = total ? Math.ceil(0.85 * total) : 0;
+        document.getElementById('quiz-math-hint').textContent = total
+          ? ('Hiện có ' + total + ' câu hỏi → Học viên cần trả lời đúng tối thiểu ' + needed + '/' + total + ' câu (' + Math.round((needed / total) * 1000) / 10 + '%) để đạt mốc Pass 85%.')
+          : 'Gợi ý: Nên tạo từ 7 đến 10 câu hỏi mỗi bài để học viên được phép sai tối đa 1 câu mà vẫn đủ trên 85%.';
+
+        quizDraft.forEach(function (item, idx) {
+          const card = el('div', { className: 'q-card' });
+          const head = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem' }, [
+            el('strong', { style: 'font-size:0.84rem', text: 'Câu hỏi ' + (idx + 1) }),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-danger btn-sm',
+              text: 'Xóa câu',
+              onClick: function () {
+                quizDraft.splice(idx, 1);
+                renderQuizBuilder();
+              }
+            })
+          ]);
+
+          const qInput = el('input', {
+            type: 'text',
+            className: 'form-control',
+            style: 'margin-bottom:0.5rem',
+            placeholder: 'Nhập nội dung câu hỏi...',
+            value: item.q || '',
+            onInput: function (e) { item.q = e.target.value; }
+          });
+
+          const optsGrid = el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;margin-bottom:0.45rem' });
+          ['A', 'B', 'C', 'D'].forEach(function (letter, oIdx) {
+            const optInput = el('input', {
+              type: 'text',
+              className: 'form-control',
+              placeholder: 'Đáp án ' + letter,
+              value: (item.options && item.options[oIdx]) || '',
+              onInput: function (e) { item.options[oIdx] = e.target.value; }
+            });
+            optsGrid.appendChild(optInput);
+          });
+
+          const ansSelect = el('select', {
+            className: 'form-control',
+            onChange: function (e) { item.answer = Number(e.target.value); }
+          }, [0, 1, 2, 3].map(function (oIdx) {
+            const opt = el('option', { value: String(oIdx), text: 'Đáp án đúng: ' + String.fromCharCode(65 + oIdx) });
+            if (Number(item.answer) === oIdx) opt.selected = true;
+            return opt;
+          }));
+
+          card.appendChild(head);
+          card.appendChild(qInput);
+          card.appendChild(optsGrid);
+          card.appendChild(ansSelect);
+          host.appendChild(card);
+        });
+      }
+
+      document.getElementById('btn-add-question').addEventListener('click', function () {
+        quizDraft.push({ q: '', options: ['', '', '', ''], answer: 0 });
+        renderQuizBuilder();
+      });
+
+      function resetLessonForm() {
+        document.getElementById('lesson-form').reset();
+        document.getElementById('l-id').value = '';
+        quizDraft = [{ q: '', options: ['', '', '', ''], answer: 0 }];
+        renderQuizBuilder();
+      }
+      document.getElementById('btn-reset-lesson').addEventListener('click', resetLessonForm);
+
+      function renderLessonsAdmin() {
+        const host = document.getElementById('admin-lessons-list');
+        clearEl(host);
+        const lessons = adminData.lessons || [];
+        if (!lessons.length) {
+          host.appendChild(el('p', { className: 'text-muted', text: 'Chưa có bài học nào.' }));
+          return;
+        }
+
+        lessons.forEach(function (l) {
+          let qArr = [];
+          try { qArr = JSON.parse(l.quiz_json || '[]'); } catch (e) {}
+          const item = el('div', { className: 'news-item' }, [
+            el('span', { className: 'text-muted', style: 'font-size:0.76rem;font-weight:700', text: l.category_name }),
+            el('div', { style: 'font-weight:700;margin:0.15rem 0', text: l.title }),
+            el('div', {
+              className: 'text-muted',
+              style: 'font-size:0.8rem;margin-bottom:0.45rem',
+              text: 'YouTube ID: ' + l.youtube_id + ' • Ngắt: ' + (l.manual_checkpoints ? ('Mốc ' + l.manual_checkpoints) : (l.checkpoint_interval + 's/lần')) + ' • ' + qArr.length + ' câu hỏi'
+            }),
+            el('div', { style: 'display:flex;gap:0.4rem' }, [
+              el('button', {
+                type: 'button',
+                className: 'btn btn-outline btn-sm',
+                text: 'Chỉnh sửa',
+                onClick: function () {
+                  document.getElementById('l-id').value = l.lesson_id;
+                  document.getElementById('l-cat').value = l.category_id;
+                  document.getElementById('l-order').value = l.order_num || 1;
+                  document.getElementById('l-title').value = l.title;
+                  document.getElementById('l-yt').value = l.youtube_id;
+                  document.getElementById('l-dur').value = l.duration_sec || 720;
+                  document.getElementById('l-interval').value = l.checkpoint_interval || 60;
+                  document.getElementById('l-manual-cp').value = l.manual_checkpoints || '';
+                  quizDraft = qArr.length ? qArr : [];
+                  renderQuizBuilder();
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-danger btn-sm',
+                text: 'Xóa',
+                onClick: async function () {
+                  if (!confirm('Xóa bài học: ' + l.title + '?')) return;
+                  await CowayApp.apiCall('admin_delete_lesson', { lesson_id: l.lesson_id });
+                  loadAllAdmin();
+                }
+              })
+            ])
+          ]);
+          host.appendChild(item);
+        });
+      }
+
+      document.getElementById('lesson-form').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        const cleanQuiz = quizDraft.filter(function (q) { return CowayApp.sanitizeText(q.q) !== ''; }).map(function (q) {
+          return {
+            q: CowayApp.sanitizeText(q.q),
+            options: (q.options || []).map(function (o) { return CowayApp.sanitizeText(o) || '—'; }),
+            answer: Number(q.answer || 0)
+          };
+        });
+
+        const lessonPayload = {
+          lesson_id: document.getElementById('l-id').value.trim(),
+          category_id: document.getElementById('l-cat').value,
+          order_num: Number(document.getElementById('l-order').value || 1),
+          title: CowayApp.sanitizeText(document.getElementById('l-title').value),
+          youtube_id: CowayApp.extractYoutubeId(document.getElementById('l-yt').value),
+          duration_sec: Number(document.getElementById('l-dur').value || 720),
+          checkpoint_interval: Math.min(75, Math.max(45, Number(document.getElementById('l-interval').value || 60))),
+          manual_checkpoints: CowayApp.sanitizeText(document.getElementById('l-manual-cp').value),
+          quiz_json: JSON.stringify(cleanQuiz),
+          status: 'active'
+        };
+
+        const res = await CowayApp.apiCall('admin_save_lesson', { lesson: lessonPayload });
+        if (res && res.ok) {
+          CowayApp.toast('Đã lưu bài học & đề kiểm tra.');
+          resetLessonForm();
+          loadAllAdmin();
+        }
+      });
+
+      /* ==================== TAB 4: TIN TỨC, THAM KHẢO & CÀI ĐẶT ==================== */
+      function renderNewsAdmin() {
+        const host = document.getElementById('admin-news-list');
+        clearEl(host);
+        (adminData.news_refs || []).forEach(function (item) {
+          const row = el('div', { className: 'news-item', style: 'display:flex;justify-content:space-between;align-items:center;gap:0.5rem' }, [
+            el('div', {}, [
+              el('span', { className: 'badge badge-idle', text: item.type === 'ref' ? 'Ô Tham Khảo' : 'Tin tức' }),
+              el('strong', { style: 'margin-left:0.45rem;font-size:0.88rem', text: item.title })
+            ]),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-danger btn-sm',
+              text: 'Xóa',
+              onClick: async function () {
+                if (!confirm('Xóa mục: ' + item.title + '?')) return;
+                await CowayApp.apiCall('admin_delete_news_ref', { item_id: item.item_id });
+                loadAllAdmin();
+              }
+            })
+          ]);
+          host.appendChild(row);
+        });
+      }
+
+      document.getElementById('news-form').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        const payload = {
+          item_id: document.getElementById('n-id').value.trim(),
+          type: document.getElementById('n-type').value,
+          tag: CowayApp.sanitizeText(document.getElementById('n-tag').value),
+          title: CowayApp.sanitizeText(document.getElementById('n-title').value),
+          summary: CowayApp.sanitizeText(document.getElementById('n-sum').value),
+          content_or_url: CowayApp.sanitizeText(document.getElementById('n-content').value),
+          published_date: new Date().toISOString().slice(0, 10),
+          status: 'active'
+        };
+        const res = await CowayApp.apiCall('admin_save_news_ref', { item: payload });
+        if (res && res.ok) {
+          CowayApp.toast('Đã đăng nội dung mới.');
+          document.getElementById('news-form').reset();
+          loadAllAdmin();
+        }
+      });
+
+      function fillSettingsForm() {
+        const s = adminData.settings || {};
+        document.getElementById('s-title').value = s.welcome_title || 'Welcome! Coway E-Learning';
+        document.getElementById('s-sub').value = s.welcome_subtitle || '';
+        document.getElementById('s-pass').value = s.pass_threshold || '85';
+        document.getElementById('s-email').value = s.notify_email || 'ducluong1990@gmail.com';
+      }
+
+      document.getElementById('settings-form').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        const res = await CowayApp.apiCall('admin_save_settings', {
+          settings: {
+            welcome_title: CowayApp.sanitizeText(document.getElementById('s-title').value),
+            welcome_subtitle: CowayApp.sanitizeText(document.getElementById('s-sub').value),
+            pass_threshold: String(document.getElementById('s-pass').value || '85'),
+            notify_email: CowayApp.sanitizeText(document.getElementById('s-email').value)
+          }
+        });
+        if (res && res.ok) CowayApp.toast('Đã cập nhật cấu hình hệ thống.');
+      });
+
+      resetLessonForm();
+      loadAllAdmin();
+    })();
+  </script>
+</body>
+</html>

@@ -1,40 +1,59 @@
 /**
- * COWAY VINA E-LEARNING — CORE CONFIG, AUTH, SAFE DOM & API CLIENT
+ * COWAY VINA E-LEARNING — CORE CONFIG, AUTH, FAVICON, PASSWORD PROMPT & API CLIENT (v2.3)
  * Tác giả & Quản trị: Nguyễn Đức Lương - 0966545091 - luongnd@cowayvina.com.vn
  */
 (function () {
   'use strict';
 
   const CONFIG = {
-    // 1. DÁN LINK GOOGLE APPS SCRIPT WEB APP (.../exec) CỦA BẠN VÀO ĐÂY:
+    // 1. LINK GOOGLE APPS SCRIPT WEB APP ĐANG CHẠY CỦA BẠN:
     GAS_API_URL: 'https://script.google.com/macros/s/AKfycbxoxXrS9v5HmEe2hryn0-MkoCmlC3MlP_KA-92l10LIn4FdvQOm_luOGNjW2FuKNVTw0w/exec',
 
-    // 2. CẤU HÌNH LIÊN HỆ, HỖ TRỢ & FANPAGE TẬP TRUNG:
+    // 2. LOGO TRÊN TAB TRÌNH DUYỆT (FAVICON):
+    // Để trống '' sẽ tự động hiện logo vuông xanh Coway (CW).
+    // Nếu bạn tải file ảnh logo riêng lên GitHub (ví dụ 'logo.png'), chỉ cần điền 'logo.png' vào đây:
+    FAVICON_URL: '',
+
+    // 3. CẤU HÌNH LIÊN KẾT HỖ TRỢ HP & HỆ SINH THÁI COWAY:
+    AI_ASSISTANT_URL: 'https://ducluong1990.github.io/cowayfaq/index.html#tro-ly',
+    COWAY_HUB_URL: 'https://ducluong1990.github.io/cowayvinahub/',
+    FAQ_URL: 'https://ducluong1990.github.io/cowayfaq/index.html',
+
     HOTLINE: '0966545091',
     ZALO_URL: 'https://zalo.me/0966545091',
-    FANPAGE_URL: 'https://www.facebook.com/cowayvina.hanoi', // Thay bằng link Fanpage Facebook của bạn
-    COWAY_HUB_URL: 'https://ducluong1990.github.io/cowayvinahub/',
+    FANPAGE_URL: 'https://www.facebook.com/cowayvina.hanoi',
     FORMSUBMIT_URL: 'https://formsubmit.co/ducluong1990@gmail.com',
 
-    // 3. THÔNG TIN NGƯỜI TẠO WEBSITE:
+    // 4. THÔNG TIN NGƯỜI TẠO WEBSITE:
     CREATOR_NAME: 'Nguyễn Đức Lương',
     CREATOR_PHONE: '0966545091',
     CREATOR_EMAIL: 'luongnd@cowayvina.com.vn',
     NOTIFY_EMAIL: 'ducluong1990@gmail.com'
   };
 
+  // Biểu tượng Favicon SVG màu xanh Coway sắc nét mặc định
+  const DEFAULT_SVG_FAVICON = 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0%" stop-color="#00a8e8"/><stop offset="100%" stop-color="#006ba6"/>' +
+    '</linearGradient></defs>' +
+    '<rect width="64" height="64" rx="15" fill="url(#g)"/>' +
+    '<text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="26" fill="#ffffff">CW</text>' +
+    '</svg>'
+  );
+
   const DEFAULT_CATEGORIES = [
-    { id: 'CAT01', name: '1. Tổng quan Coway Global & Coway Vina' },
-    { id: 'CAT02', name: '2. Heart Service' },
-    { id: 'CAT03', name: '3. Đội ngũ Coway' },
-    { id: 'CAT04', name: '4. Hệ thống máy lọc không khí' },
-    { id: 'CAT05', name: '5. Hệ thống máy lọc nước' },
-    { id: 'CAT06', name: '6. CCP' },
-    { id: 'CAT07', name: '7. Quy chế tuân thủ' },
-    { id: 'CAT08', name: '8. Dữ liệu cá nhân' },
-    { id: 'CAT09', name: '9. Gói SP/DV, Thanh toán, Khu vực, Key-in & Net Sales' },
-    { id: 'CAT10', name: '10. Chính sách bán hàng và chính sách hoa hồng' },
-    { id: 'CAT11', name: '11. Hệ thống video kỹ năng mềm' }
+    { id: 'CAT01', name: '1. Tổng quan Coway Global & Coway Vina', required: true },
+    { id: 'CAT02', name: '2. Heart Service', required: true },
+    { id: 'CAT03', name: '3. Đội ngũ Coway', required: true },
+    { id: 'CAT04', name: '4. Hệ thống máy lọc không khí', required: true },
+    { id: 'CAT05', name: '5. Hệ thống máy lọc nước', required: true },
+    { id: 'CAT06', name: '6. CCP', required: true },
+    { id: 'CAT07', name: '7. Quy chế tuân thủ', required: true },
+    { id: 'CAT08', name: '8. Dữ liệu cá nhân', required: true },
+    { id: 'CAT09', name: '9. Gói SP/DV, Thanh toán, Khu vực, Key-in & Net Sales', required: true },
+    { id: 'CAT10', name: '10. Chính sách bán hàng và chính sách hoa hồng', required: true },
+    { id: 'CAT11', name: '11. Hệ thống video kỹ năng mềm', required: false }
   ];
 
   function isDemoMode() {
@@ -96,6 +115,73 @@
     }, 3600);
   }
 
+  /* ==================== GẮN LOGO FAVICON CHO MỌI TRANG ==================== */
+  function mountFavicon() {
+    const iconHref = CONFIG.FAVICON_URL ? CONFIG.FAVICON_URL : DEFAULT_SVG_FAVICON;
+    const iconType = CONFIG.FAVICON_URL
+      ? (CONFIG.FAVICON_URL.indexOf('.svg') !== -1 ? 'image/svg+xml' : 'image/png')
+      : 'image/svg+xml';
+
+    let link = document.querySelector("link[rel*='icon']");
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    link.type = iconType;
+    link.href = iconHref;
+
+    let appleLink = document.querySelector("link[rel='apple-touch-icon']");
+    if (!appleLink) {
+      appleLink = document.createElement('link');
+      appleLink.rel = 'apple-touch-icon';
+      document.head.appendChild(appleLink);
+    }
+    appleLink.href = iconHref;
+  }
+
+  /* ==================== TẠO Ô MẬT KHẨU CHỐNG HỘP THOẠI ĐEN CHROME ==================== */
+  function supportsCssMask() {
+    return Boolean(
+      (window.CSS && CSS.supports && CSS.supports('-webkit-text-security', 'disc')) ||
+      ('webkitTextSecurity' in document.documentElement.style)
+    );
+  }
+
+  function createMaskedPasswordInput(inputId, placeholderText) {
+    const useCssMask = supportsCssMask();
+    const input = el('input', {
+      type: useCssMask ? 'text' : 'password',
+      id: inputId,
+      className: 'form-control' + (useCssMask ? ' pass-mask' : ''),
+      placeholder: placeholderText || 'Nhập mật khẩu',
+      autocomplete: useCssMask ? 'off' : 'new-password',
+      autocorrect: 'off',
+      autocapitalize: 'off',
+      spellcheck: 'false'
+    });
+
+    const toggleBtn = el('button', {
+      type: 'button',
+      className: 'pass-toggle-btn',
+      text: 'Hiện',
+      onClick: function () {
+        if (useCssMask) {
+          const isShown = input.classList.toggle('unmasked');
+          toggleBtn.textContent = isShown ? 'Ẩn' : 'Hiện';
+        } else {
+          const isPass = input.type === 'password';
+          input.type = isPass ? 'text' : 'password';
+          toggleBtn.textContent = isPass ? 'Ẩn' : 'Hiện';
+        }
+        input.focus();
+      }
+    });
+
+    const wrap = el('div', { className: 'pass-wrap' }, [input, toggleBtn]);
+    return { wrap: wrap, input: input };
+  }
+
   /* ==================== QUẢN LÝ PHIÊN ĐĂNG NHẬP ==================== */
   function getSession() {
     try {
@@ -112,6 +198,7 @@
 
   function clearSession() {
     localStorage.removeItem('cw_elearning_session');
+    sessionStorage.removeItem('cw_show_pw_prompt');
   }
 
   function requireAuth(adminOnly) {
@@ -155,7 +242,7 @@
     const key = 'cw_demo_db_v1';
     const raw = localStorage.getItem(key);
     if (raw) {
-      try { return JSON.parse(raw); } catch (e) { /* khởi tạo lại bên dưới */ }
+      try { return JSON.parse(raw); } catch (e) {}
     }
     const today = new Date().toISOString().slice(0, 10);
     const seed = {
@@ -164,41 +251,20 @@
         welcome_subtitle: 'Hệ thống đào tạo trực tuyến dành cho Health Planner — Coway Vina',
         pass_threshold: '85',
         notify_email: CONFIG.NOTIFY_EMAIL,
-        email_on_fail: 'TRUE'
+        email_on_fail: 'TRUE',
+        quiz_question_count: '20',
+        quiz_ratio_easy: '60',
+        quiz_ratio_medium: '25',
+        quiz_ratio_hard: '15'
       },
       users: [
         { hp_code: 'ADMIN', full_name: 'Nguyễn Đức Lương', password: 'Coway@2026', role: 'admin', created_date: today, team: 'Training Admin', status: 'active', first_study_date: today, last_study_date: today },
         { hp_code: 'HP001', full_name: 'Học Viên Mẫu HP01', password: '123456', role: 'hp', created_date: today, team: 'HM Team 01', status: 'active', first_study_date: today, last_study_date: today }
       ],
-      lessons: [
-        {
-          lesson_id: 'L001',
-          category_id: 'CAT01',
-          category_name: '1. Tổng quan Coway Global & Coway Vina',
-          title: 'Bài 1: Giới thiệu Tổng quan Coway & Quy tắc học E-Learning',
-          youtube_id: 'M7lc1UVf-VE',
-          duration_sec: 180,
-          checkpoint_interval: 50,
-          manual_checkpoints: '',
-          order_num: 1,
-          status: 'active',
-          quiz_json: JSON.stringify([
-            { q: 'Thương hiệu Coway được thành lập tại quốc gia nào?', options: ['Hàn Quốc', 'Nhật Bản', 'Đức', 'Mỹ'], answer: 0 },
-            { q: 'Dịch vụ bảo dưỡng định kỳ chuyên nghiệp của Coway tên là gì?', options: ['Fast Care', 'Heart Service', 'Home Clean', 'Aqua Care'], answer: 1 },
-            { q: 'Nhân sự trực tiếp bảo dưỡng sản phẩm định kỳ tại nhà khách hàng là ai?', options: ['HP', 'HM', 'Cody', 'Admin'], answer: 2 },
-            { q: 'Tỷ lệ trả lời đúng tối thiểu để Pass mỗi bài kiểm tra là bao nhiêu?', options: ['50%', '70%', '80%', '85% trở lên'], answer: 3 },
-            { q: 'Khi video tạm dừng sau mỗi 45-75 giây, HP cần thao tác gì?', options: ['Tắt trang web', 'Bấm nút Tiếp tục để học tiếp', 'Tua qua cuối bài', 'Đổi sang ứng dụng khác'], answer: 1 },
-            { q: 'Hai ngành hàng chủ lực của Coway Vina là gì?', options: ['Tivi & Tủ lạnh', 'Máy lọc nước & Máy lọc không khí', 'Máy giặt & Điều hòa', 'Điện thoại & Máy tính'], answer: 1 },
-            { q: 'Kho nội dung mẫu chuẩn hóa cho HP tham khảo được đặt tại đâu?', options: ['Ô Tham Khảo — Coway Vina Hub', 'Nguồn tự phát', 'Không có', 'Bỏ qua'], answer: 0 }
-          ])
-        }
-      ],
+      lessons: [],
       progress: [],
       quiz_logs: [],
-      news_refs: [
-        { item_id: 'REF01', type: 'ref', tag: 'Kho Content HP', title: 'Coway Vina Hub — Kho Content & Tư liệu chuẩn cho HP', summary: 'Tổng hợp nội dung truyền thông, kịch bản tư vấn và thông tin sản phẩm cho đội ngũ HP.', content_or_url: CONFIG.COWAY_HUB_URL, published_date: today, status: 'active' },
-        { item_id: 'NEWS01', type: 'news', tag: 'Thông báo', title: 'Triển khai cổng đào tạo Coway E-Learning cho HP', summary: 'HP được chủ động chọn thứ tự bài học và cần đạt tối thiểu 85% điểm kiểm tra cuối mỗi bài.', content_or_url: 'Anh/chị HP có thể chọn học bất kỳ chuyên đề nào trước theo nhu cầu công việc. Hãy xem hết thời lượng video, bấm xác nhận tại các chặng 45-75 giây và hoàn thành bài kiểm tra đạt từ 85% trở lên để hệ thống ghi nhận Pass.', published_date: today, status: 'active' }
-      ]
+      news_refs: []
     };
     localStorage.setItem(key, JSON.stringify(seed));
     return seed;
@@ -220,124 +286,42 @@
       const code = String(payload.hp_code || '').trim().toUpperCase();
       const pass = String(payload.password || '').trim();
       const u = db.users.find(function (x) { return x.hp_code.toUpperCase() === code; });
-      if (!u) return { ok: false, message: 'Không tìm thấy Mã HP (Thử HP001 / 123456 hoặc ADMIN / Coway@2026).' };
+      if (!u) return { ok: false, message: 'Không tìm thấy Mã HP.' };
       if (u.password !== pass) return { ok: false, message: 'Mật khẩu chưa đúng.' };
       u.first_study_date = u.first_study_date || now;
       u.last_study_date = now;
       saveDemoStore(db);
       return { ok: true, token: 'DEMO_TOKEN_' + Date.now(), user: u };
     }
+    if (action === 'change_password') {
+      const user = sess ? sess.user : null;
+      if (!user) return { ok: false, message: 'Chưa đăng nhập.' };
+      const u = db.users.find(function (x) { return x.hp_code.toUpperCase() === user.hp_code.toUpperCase(); });
+      if (!u || u.password !== payload.old_password) return { ok: false, message: 'Mật khẩu hiện tại chưa chính xác.' };
+      u.password = payload.new_password;
+      saveDemoStore(db);
+      return { ok: true, message: 'Đã đổi mật khẩu thành công.' };
+    }
 
     const user = sess ? sess.user : db.users[0];
     if (action === 'get_app_data') {
       const safeLessons = db.lessons.filter(function (l) { return l.status === 'active'; }).map(function (l) {
-        const qz = JSON.parse(l.quiz_json || '[]').map(function (q, idx) { return { index: idx, q: q.q, options: q.options }; });
-        return Object.assign({}, l, { questions: qz });
+        const qz = JSON.parse(l.quiz_json || '[]').map(function (q, idx) {
+          return { bank_index: idx, index: idx, q: q.q, options: q.options, level: q.level || 'easy' };
+        });
+        return Object.assign({}, l, { is_required: l.category_id !== 'CAT11', questions: qz });
       });
       const myProg = db.progress.filter(function (p) { return p.hp_code === user.hp_code; });
-      return { ok: true, pass_threshold: Number(db.settings.pass_threshold || 85), categories: DEFAULT_CATEGORIES, user: user, lessons: safeLessons, progress: myProg, news_refs: db.news_refs };
+      const quizCfg = {
+        count: Number(db.settings.quiz_question_count || 20),
+        easy: Number(db.settings.quiz_ratio_easy || 60),
+        medium: Number(db.settings.quiz_ratio_medium || 25),
+        hard: Number(db.settings.quiz_ratio_hard || 15)
+      };
+      return { ok: true, pass_threshold: Number(db.settings.pass_threshold || 85), quiz_config: quizCfg, categories: DEFAULT_CATEGORIES, user: user, lessons: safeLessons, progress: myProg, news_refs: db.news_refs };
     }
-
-    if (action === 'save_video_progress') {
-      const key = user.hp_code + '__' + payload.lesson_id;
-      let rec = db.progress.find(function (p) { return p.record_key === key; });
-      const les = db.lessons.find(function (l) { return l.lesson_id === payload.lesson_id; }) || { title: '' };
-      if (!rec) {
-        rec = { record_key: key, hp_code: user.hp_code, full_name: user.full_name, lesson_id: payload.lesson_id, lesson_title: les.title, video_completed: Boolean(payload.video_completed), watched_sec: payload.watched_sec || 0, best_score: 0, attempts: 0, pass_status: 'PENDING', first_study_at: now, passed_at: '', updated_at: now };
-        db.progress.push(rec);
-      } else {
-        rec.video_completed = rec.video_completed || Boolean(payload.video_completed);
-        rec.watched_sec = Math.max(Number(rec.watched_sec || 0), Number(payload.watched_sec || 0));
-        rec.updated_at = now;
-      }
-      saveDemoStore(db);
-      return { ok: true };
-    }
-
-    if (action === 'submit_quiz') {
-      const les = db.lessons.find(function (l) { return l.lesson_id === payload.lesson_id; });
-      const qList = JSON.parse(les.quiz_json || '[]');
-      let correct = 0;
-      qList.forEach(function (q, i) { if (Number(payload.answers[i]) === Number(q.answer)) correct++; });
-      const pct = Math.round((correct / qList.length) * 1000) / 10;
-      const threshold = Number(db.settings.pass_threshold || 85);
-      const passed = (correct / qList.length) * 100 >= threshold;
-      db.quiz_logs.unshift({ timestamp: now, hp_code: user.hp_code, full_name: user.full_name, lesson_id: les.lesson_id, lesson_title: les.title, correct_count: correct, total_questions: qList.length, score_percent: pct, result: passed ? 'PASS' : 'CHƯA ĐẠT', study_seconds: payload.study_seconds || 0 });
-      const key = user.hp_code + '__' + les.lesson_id;
-      let rec = db.progress.find(function (p) { return p.record_key === key; });
-      if (!rec) {
-        rec = { record_key: key, hp_code: user.hp_code, full_name: user.full_name, lesson_id: les.lesson_id, lesson_title: les.title, video_completed: true, watched_sec: payload.study_seconds || 0, best_score: pct, attempts: 1, pass_status: passed ? 'PASS' : 'FAIL', first_study_at: now, passed_at: passed ? now : '', updated_at: now };
-        db.progress.push(rec);
-      } else {
-        rec.video_completed = true;
-        rec.best_score = Math.max(Number(rec.best_score || 0), pct);
-        rec.attempts = Number(rec.attempts || 0) + 1;
-        if (passed) { rec.pass_status = 'PASS'; rec.passed_at = rec.passed_at || now; }
-        else if (rec.pass_status !== 'PASS') rec.pass_status = 'FAIL';
-        rec.updated_at = now;
-      }
-      saveDemoStore(db);
-      const passedCount = db.progress.filter(function (p) { return p.hp_code === user.hp_code && p.pass_status === 'PASS'; }).length;
-      return { ok: true, correct_count: correct, total_questions: qList.length, score_percent: pct, pass_threshold: threshold, passed: passed, overall_passed_count: passedCount, overall_total_lessons: db.lessons.length, overall_percent: Math.round((passedCount / (db.lessons.length || 1)) * 100) };
-    }
-
     if (action === 'admin_get_all') {
       return { ok: true, settings: db.settings, categories: DEFAULT_CATEGORIES, users: db.users, lessons: db.lessons, progress: db.progress, quiz_logs: db.quiz_logs, news_refs: db.news_refs };
-    }
-    if (action === 'admin_save_user') {
-      const u = payload.user;
-      const code = String(u.hp_code || '').trim().toUpperCase();
-      const idx = db.users.findIndex(function (x) { return x.hp_code.toUpperCase() === code; });
-      if (idx >= 0) {
-        db.users[idx] = Object.assign({}, db.users[idx], u, { hp_code: code, password: u.password || db.users[idx].password });
-      } else {
-        db.users.push(Object.assign({ first_study_date: '', last_study_date: '' }, u, { hp_code: code, password: u.password || '123456' }));
-      }
-      saveDemoStore(db);
-      return { ok: true };
-    }
-    if (action === 'admin_bulk_users') {
-      (payload.users || []).forEach(function (u) { demoApiRouter('admin_save_user', { user: u }); });
-      return { ok: true, added: (payload.users || []).length, updated: 0 };
-    }
-    if (action === 'admin_delete_user') {
-      db.users = db.users.filter(function (x) { return x.hp_code !== payload.hp_code || x.hp_code === 'ADMIN'; });
-      saveDemoStore(db);
-      return { ok: true };
-    }
-    if (action === 'admin_save_lesson') {
-      const l = payload.lesson;
-      const id = l.lesson_id || ('L' + Date.now());
-      const cat = DEFAULT_CATEGORIES.find(function (c) { return c.id === l.category_id; }) || DEFAULT_CATEGORIES[0];
-      const obj = Object.assign({}, l, { lesson_id: id, category_name: cat.name, quiz_json: typeof l.quiz_json === 'string' ? l.quiz_json : JSON.stringify(l.quiz_json || []) });
-      const idx = db.lessons.findIndex(function (x) { return x.lesson_id === id; });
-      if (idx >= 0) db.lessons[idx] = obj; else db.lessons.push(obj);
-      saveDemoStore(db);
-      return { ok: true, lesson_id: id };
-    }
-    if (action === 'admin_delete_lesson') {
-      db.lessons = db.lessons.filter(function (x) { return x.lesson_id !== payload.lesson_id; });
-      saveDemoStore(db);
-      return { ok: true };
-    }
-    if (action === 'admin_save_news_ref') {
-      const item = payload.item;
-      const id = item.item_id || ('ITEM' + Date.now());
-      const obj = Object.assign({ status: 'active' }, item, { item_id: id });
-      const idx = db.news_refs.findIndex(function (x) { return x.item_id === id; });
-      if (idx >= 0) db.news_refs[idx] = obj; else db.news_refs.unshift(obj);
-      saveDemoStore(db);
-      return { ok: true };
-    }
-    if (action === 'admin_delete_news_ref') {
-      db.news_refs = db.news_refs.filter(function (x) { return x.item_id !== payload.item_id; });
-      saveDemoStore(db);
-      return { ok: true };
-    }
-    if (action === 'admin_save_settings') {
-      db.settings = Object.assign({}, db.settings, payload.settings || {});
-      saveDemoStore(db);
-      return { ok: true };
     }
     return { ok: false, message: 'Chưa hỗ trợ action: ' + action };
   }
@@ -368,8 +352,138 @@
     return data;
   }
 
+  /* ==================== HỘP HỎI & MODAL ĐỔI MẬT KHẨU GỌN NHẸ CHO HP ==================== */
+  function openChangePasswordModal() {
+    let modal = document.getElementById('cw-pw-modal');
+    if (modal) {
+      modal.classList.add('show');
+      return;
+    }
+
+    const oldField = createMaskedPasswordInput('cw-old-pw', 'Nhập mật khẩu đang dùng');
+    const newField = createMaskedPasswordInput('cw-new-pw', 'Tối thiểu 6 ký tự');
+    const cfmField = createMaskedPasswordInput('cw-cfm-pw', 'Nhập lại mật khẩu mới');
+
+    const saveBtn = el('button', {
+      type: 'button',
+      className: 'btn btn-primary btn-block',
+      text: 'Lưu mật khẩu mới'
+    });
+
+    const closeModal = function () {
+      modal.classList.remove('show');
+      oldField.input.value = '';
+      newField.input.value = '';
+      cfmField.input.value = '';
+    };
+
+    saveBtn.addEventListener('click', async function () {
+      const oldVal = oldField.input.value.trim();
+      const newVal = newField.input.value.trim();
+      const cfmVal = cfmField.input.value.trim();
+
+      if (!oldVal || !newVal || !cfmVal) {
+        toast('Vui lòng điền đầy đủ 3 ô mật khẩu.');
+        return;
+      }
+      if (newVal.length < 6) {
+        toast('Mật khẩu mới cần có ít nhất 6 ký tự.');
+        return;
+      }
+      if (newVal !== cfmVal) {
+        toast('Mật khẩu mới nhập lại chưa khớp.');
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Đang cập nhật...';
+      try {
+        const res = await apiCall('change_password', {
+          old_password: oldVal,
+          new_password: newVal
+        });
+        if (res && res.ok) {
+          toast('Đã đổi mật khẩu thành công!');
+          sessionStorage.removeItem('cw_show_pw_prompt');
+          const bar = document.getElementById('cw-pw-prompt-bar');
+          if (bar) bar.remove();
+          closeModal();
+        } else {
+          toast((res && res.message) || 'Không đổi được mật khẩu.');
+        }
+      } catch (err) {
+        toast('Lỗi kết nối máy chủ. Vui lòng thử lại.');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Lưu mật khẩu mới';
+      }
+    });
+
+    const card = el('div', { className: 'modal-card', style: 'max-width:420px' }, [
+      el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem' }, [
+        el('h3', { className: 'card-title', style: 'margin:0', text: 'Đổi mật khẩu tài khoản' }),
+        el('button', { type: 'button', className: 'btn btn-outline btn-sm', text: 'Đóng', onClick: closeModal })
+      ]),
+      el('div', { className: 'form-group' }, [
+        el('label', { className: 'form-label', for: 'cw-old-pw', text: 'Mật khẩu hiện tại' }),
+        oldField.wrap
+      ]),
+      el('div', { className: 'form-group' }, [
+        el('label', { className: 'form-label', for: 'cw-new-pw', text: 'Mật khẩu mới' }),
+        newField.wrap
+      ]),
+      el('div', { className: 'form-group' }, [
+        el('label', { className: 'form-label', for: 'cw-cfm-pw', text: 'Xác nhận mật khẩu mới' }),
+        cfmField.wrap
+      ]),
+      saveBtn
+    ]);
+
+    modal = el('div', { id: 'cw-pw-modal', className: 'modal-backdrop show', role: 'dialog', 'aria-modal': 'true' }, [card]);
+    document.body.appendChild(modal);
+  }
+
+  function mountPasswordPrompt(sess, headerHost) {
+    if (!sess || !sess.user || sess.user.role === 'admin') return;
+    if (sessionStorage.getItem('cw_show_pw_prompt') !== '1') return;
+    if (document.getElementById('cw-pw-prompt-bar')) return;
+
+    const bar = el('div', { id: 'cw-pw-prompt-bar', className: 'pw-prompt-bar' }, [
+      el('div', { className: 'pw-prompt-inner' }, [
+        el('span', { className: 'pw-prompt-text', text: 'Bạn có muốn thay đổi mật khẩu không?' }),
+        el('div', { style: 'display:flex;gap:0.45rem;align-items:center' }, [
+          el('button', {
+            type: 'button',
+            className: 'btn btn-primary btn-sm',
+            text: 'Đổi mật khẩu',
+            onClick: function () {
+              openChangePasswordModal();
+            }
+          }),
+          el('button', {
+            type: 'button',
+            className: 'btn btn-outline btn-sm',
+            text: 'Không',
+            onClick: function () {
+              sessionStorage.removeItem('cw_show_pw_prompt');
+              bar.remove();
+            }
+          })
+        ])
+      ])
+    ]);
+
+    if (headerHost && headerHost.nextSibling) {
+      headerHost.parentNode.insertBefore(bar, headerHost.nextSibling);
+    } else {
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+  }
+
   /* ==================== DỰNG HEADER, FOOTER & FLOATING CTA ==================== */
   function mountShell(activePage) {
+    mountFavicon();
+
     const sess = getSession();
     const headerHost = document.getElementById('app-header');
     const footerHost = document.getElementById('app-footer');
@@ -377,7 +491,7 @@
     if (isDemoMode() && headerHost) {
       const banner = el('div', {
         className: 'demo-banner',
-        text: 'Chế độ xem thử cục bộ (Tài khoản mẫu: HP001 / 123456 hoặc ADMIN / Coway@2026) — Hãy dán link Google Apps Script vào common.js để lưu dữ liệu thật.'
+        text: 'Chế độ xem thử cục bộ — Hãy dán link Google Apps Script vào common.js để lưu dữ liệu thật.'
       });
       document.body.insertBefore(banner, document.body.firstChild);
     }
@@ -407,6 +521,13 @@
         rightBox.appendChild(el('button', {
           type: 'button',
           className: 'btn btn-outline btn-sm',
+          text: 'Đổi MK',
+          title: 'Đổi mật khẩu tài khoản',
+          onClick: openChangePasswordModal
+        }));
+        rightBox.appendChild(el('button', {
+          type: 'button',
+          className: 'btn btn-outline btn-sm',
           text: 'Đăng xuất',
           onClick: function () {
             clearSession();
@@ -425,7 +546,8 @@
       ]);
       headerHost.appendChild(inner);
 
-      // Thanh điều hướng đáy gọn nhẹ trên điện thoại
+      mountPasswordPrompt(sess, headerHost);
+
       if (sess && sess.user) {
         const mNav = el('nav', { className: 'mobile-bottom-nav', 'aria-label': 'Điều hướng di động' }, navItems.map(function (it) {
           return el('a', {
@@ -445,12 +567,12 @@
       }));
     }
 
-   // Cụm nút CTA Hỗ trợ HP nổi (Trợ lý AI, Bộ Content, FAQ)
+    // Cụm nút CTA Hỗ trợ HP nổi (Trợ lý AI, Bộ Content, FAQ)
     const ctaWrap = el('div', { className: 'floating-cta', id: 'floating-cta' });
     const closeCtaMenu = function () { ctaWrap.classList.remove('open'); };
     const ctaList = el('div', { className: 'cta-list' }, [
       el('a', {
-        href: 'https://ducluong1990.github.io/cowayfaq/index.html#tro-ly',
+        href: CONFIG.AI_ASSISTANT_URL,
         target: '_blank',
         rel: 'noopener noreferrer',
         className: 'cta-item',
@@ -458,7 +580,7 @@
         onClick: closeCtaMenu
       }),
       el('a', {
-        href: 'https://ducluong1990.github.io/cowayvinahub/',
+        href: CONFIG.COWAY_HUB_URL,
         target: '_blank',
         rel: 'noopener noreferrer',
         className: 'cta-item',
@@ -466,7 +588,7 @@
         onClick: closeCtaMenu
       }),
       el('a', {
-        href: 'https://ducluong1990.github.io/cowayfaq/index.html',
+        href: CONFIG.FAQ_URL,
         target: '_blank',
         rel: 'noopener noreferrer',
         className: 'cta-item',
@@ -502,6 +624,8 @@
     sanitizeText: sanitizeText,
     formatTime: formatTime,
     toast: toast,
+    createMaskedPasswordInput: createMaskedPasswordInput,
+    openChangePasswordModal: openChangePasswordModal,
     getSession: getSession,
     setSession: setSession,
     clearSession: clearSession,

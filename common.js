@@ -445,27 +445,33 @@
       }));
     }
 
-    // Cụm nút CTA hỗ trợ nổi (Zalo, Gọi trực tiếp, Fanpage Facebook)
+   // Cụm nút CTA Hỗ trợ HP nổi (Trợ lý AI, Bộ Content, FAQ)
     const ctaWrap = el('div', { className: 'floating-cta', id: 'floating-cta' });
+    const closeCtaMenu = function () { ctaWrap.classList.remove('open'); };
     const ctaList = el('div', { className: 'cta-list' }, [
       el('a', {
-        href: CONFIG.ZALO_URL,
+        href: 'https://ducluong1990.github.io/cowayfaq/index.html#tro-ly',
         target: '_blank',
         rel: 'noopener noreferrer',
         className: 'cta-item',
-        text: 'Nhắn Zalo: ' + CONFIG.HOTLINE
+        text: 'Trợ lý AI',
+        onClick: closeCtaMenu
       }),
       el('a', {
-        href: 'tel:' + CONFIG.HOTLINE,
-        className: 'cta-item',
-        text: 'Gọi trực tiếp: ' + CONFIG.HOTLINE
-      }),
-      el('a', {
-        href: CONFIG.FANPAGE_URL,
+        href: 'https://ducluong1990.github.io/cowayvinahub/',
         target: '_blank',
         rel: 'noopener noreferrer',
         className: 'cta-item',
-        text: 'Fanpage Facebook'
+        text: 'Bộ Content',
+        onClick: closeCtaMenu
+      }),
+      el('a', {
+        href: 'https://ducluong1990.github.io/cowayfaq/index.html',
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        className: 'cta-item',
+        text: 'FAQ',
+        onClick: closeCtaMenu
       })
     ]);
     const toggleBtn = el('button', {

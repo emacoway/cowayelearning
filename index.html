@@ -7,13 +7,14 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.youtube.com https://*.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.youtube.com https://*.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self';">
   <title>Welcome! Coway E-Learning — Cổng Đào Tạo Health Planner Coway Vina</title>
   <meta name="description" content="Hệ thống đào tạo trực tuyến Coway E-Learning dành cho đội ngũ Health Planner (HP) tại Coway Vina. Học video tương tác, kiểm tra kiến thức và theo dõi lộ trình.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300a8e8'/%3E%3Cstop offset='100%25' stop-color='%23006ba6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='26' fill='%23ffffff'%3ECW%3C/text%3E%3C/svg%3E">
   <link rel="canonical" href="https://ducluong1990.github.io/cowayelearning/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Welcome! Coway E-Learning — Hệ Thống Đào Tạo HP Coway Vina">
   <meta property="og:description" content="Cổng đào tạo 11 chuyên đề nghiệp vụ, sản phẩm máy lọc nước, máy lọc không khí, Heart Service và kỹ năng mềm dành cho HP Coway Vina.">
   <meta property="og:url" content="https://ducluong1990.github.io/cowayelearning/">
   <meta property="og:image" content="https://ducluong1990.github.io/cowayvinahub/og-cover.webp">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -49,7 +50,7 @@
             "name": "Điều kiện hoàn thành mỗi bài học trên Coway E-Learning là gì?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Học viên HP có thể chọn học bất kỳ bài nào trong 11 chuyên đề, nghe trọn vẹn video qua các chặng xác nhận 45-75 giây và hoàn thành bài kiểm tra cuối bài đạt từ 85% câu trả lời đúng trở lên."
+              "text": "Học viên HP hoàn thành các khóa bắt buộc từ 1 đến 10, nghe trọn vẹn video qua các chặng xác nhận 45-75 giây và hoàn thành bài kiểm tra cuối bài đạt từ 85% câu trả lời đúng trở lên."
             }
           }
         ]
@@ -72,7 +73,7 @@
 
         <div class="gate-metrics desktop-only">
           <div>
-            <div class="metric-num">11</div>
+            <div class="metric-num">10 + 1</div>
             <div class="metric-label">Chuyên đề chuẩn hóa</div>
           </div>
           <div>
@@ -90,17 +91,18 @@
         <h2 class="card-title">Đăng nhập hệ thống</h2>
         <p class="text-muted" style="margin-bottom:1rem">Dành cho Học viên HP & Quản trị viên đào tạo</p>
 
-        <form id="login-form" autocomplete="on">
+        <!-- Dùng khối div + ô che ký tự CSS để Chrome không bật bảng cảnh báo mật khẩu rò rỉ -->
+        <div id="login-box" role="form" aria-label="Thông tin đăng nhập">
           <div class="form-group">
             <label class="form-label" for="hp-code">Mã HP / Tài khoản</label>
-            <input class="form-control" type="text" id="hp-code" name="hp_code" placeholder="Ví dụ: HP001" required autocomplete="username">
+            <input class="form-control" type="text" id="hp-code" placeholder="Ví dụ: HP005" autocomplete="off" autocapitalize="characters" spellcheck="false">
           </div>
           <div class="form-group">
             <label class="form-label" for="hp-pass">Mật khẩu</label>
-            <input class="form-control" type="password" id="hp-pass" name="password" placeholder="Nhập mật khẩu được cấp" required autocomplete="current-password">
+            <div id="pass-mount-slot"></div>
           </div>
-          <button type="submit" id="login-btn" class="btn btn-primary btn-block">Vào học ngay</button>
-        </form>
+          <button type="button" id="login-btn" class="btn btn-primary btn-block">Vào học ngay</button>
+        </div>
 
         <div style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--cw-border);display:flex;justify-content:space-between;align-items:center;font-size:0.83rem">
           <span class="text-muted">Chưa có mã hoặc quên mật khẩu?</span>
@@ -145,7 +147,7 @@
 
   <footer id="app-footer" class="site-footer"></footer>
 
-  <script src="common.js"></script>
+  <script src="common.js?v=3"></script>
   <script>
     (function () {
       const existing = CowayApp.getSession();
@@ -156,7 +158,10 @@
 
       CowayApp.mountShell('gate');
 
-      // Nạp tiêu đề cổng chào tùy chỉnh từ Settings nếu có
+      // Dựng ô mật khẩu che ký tự chống popup Chrome
+      const passField = CowayApp.createMaskedPasswordInput('hp-pass', 'Nhập mật khẩu được cấp');
+      document.getElementById('pass-mount-slot').appendChild(passField.wrap);
+
       CowayApp.apiCall('public_config', {}).then(function (res) {
         if (res && res.ok) {
           if (res.welcome_title) {
@@ -169,21 +174,28 @@
         }
       }).catch(function () {});
 
-      // Xử lý đăng nhập
-      const loginForm = document.getElementById('login-form');
+      const codeInput = document.getElementById('hp-code');
       const loginBtn = document.getElementById('login-btn');
-      loginForm.addEventListener('submit', async function (ev) {
-        ev.preventDefault();
-        const code = CowayApp.sanitizeText(document.getElementById('hp-code').value).toUpperCase();
-        const pass = document.getElementById('hp-pass').value.trim();
-        if (!code || !pass) return;
+
+      async function doLogin() {
+        const code = CowayApp.sanitizeText(codeInput.value).toUpperCase();
+        const pass = passField.input.value.trim();
+        if (!code || !pass) {
+          CowayApp.toast('Vui lòng nhập đầy đủ Mã HP và Mật khẩu.');
+          return;
+        }
 
         loginBtn.disabled = true;
         loginBtn.textContent = 'Đang xác thực...';
         try {
           const res = await CowayApp.apiCall('login', { hp_code: code, password: pass });
           if (res && res.ok) {
+            // Xóa trắng ô nhập trước khi chuyển trang
+            passField.input.value = '';
             CowayApp.setSession(res.token, res.user);
+            if (res.user && res.user.role !== 'admin') {
+              sessionStorage.setItem('cw_show_pw_prompt', '1');
+            }
             window.location.replace('learn.html');
           } else {
             CowayApp.toast((res && res.message) || 'Đăng nhập không thành công.');
@@ -194,9 +206,18 @@
           loginBtn.disabled = false;
           loginBtn.textContent = 'Vào học ngay';
         }
+      }
+
+      loginBtn.addEventListener('click', doLogin);
+      [codeInput, passField.input].forEach(function (inp) {
+        inp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            doLogin();
+          }
+        });
       });
 
-      // Modal FormSubmit hỗ trợ
       const modal = document.getElementById('support-modal');
       document.getElementById('open-support-btn').addEventListener('click', function () {
         modal.classList.add('show');

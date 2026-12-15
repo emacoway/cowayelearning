@@ -563,7 +563,7 @@
     if (footerHost) {
       clearEl(footerHost);
       footerHost.appendChild(el('p', {
-        text: 'Coway Vina E-Learning • Người tạo & Quản trị: ' + CONFIG.CREATOR_NAME + ' — ĐT/Zalo: ' + CONFIG.CREATOR_PHONE + ' — Email: ' + CONFIG.CREATOR_EMAIL
+        text: 'Coway Vina E-Learning • Người tạo & Quản trị: EMA Team — Email: ' + CONFIG.CREATOR_EMAIL
       }));
     }
 

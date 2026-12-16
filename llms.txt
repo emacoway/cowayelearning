@@ -8,8 +8,8 @@
 - **Người tạo & Quản trị hệ thống:** Nguyễn Đức Lương
 - **Điện thoại / Zalo hỗ trợ:** 0966545091 (https://zalo.me/0966545091)
 - **Email công việc:** luongnd@cowayvina.com.vn
-- **Cổng đăng nhập chính thức:** https://ducluong1990.github.io/cowayelearning/
-- **Kho nội dung tham khảo liên kết:** https://ducluong1990.github.io/cowayvinahub/
+- **Cổng đăng nhập chính thức:** https://emacoway.github.io/cowayelearning/
+- **Kho nội dung tham khảo liên kết:** https://emacoway.github.io/cowayvinahub/
 
 ## Cơ chế đào tạo & Tiêu chuẩn hoàn thành
 - **Lộ trình linh hoạt:** Học viên HP đăng nhập bằng Mã HP được cấp và chủ động chọn thứ tự học trong 11 chuyên đề theo nhu cầu công việc thực tế.
@@ -30,5 +30,5 @@
 11. Hệ thống video Kỹ năng mềm tư vấn & chăm sóc khách hàng
 
 ## Tài nguyên công khai liên quan
-- [Cổng chào Coway E-Learning](https://ducluong1990.github.io/cowayelearning/): Trang đăng nhập học viên HP và gửi yêu cầu hỗ trợ cấp mã tài khoản.
+- [Cổng chào Coway E-Learning](https://emacoway.github.io/cowayelearning/): Trang đăng nhập học viên HP và gửi yêu cầu hỗ trợ cấp mã tài khoản.
 - [Coway Vina Hub](https://ducluong1990.github.io/cowayvinahub/): Trung tâm nội dung mẫu, bài viết truyền thông và tư liệu tham khảo dành cho đội ngũ HP Coway Vina.

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.youtube.com https://*.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; frame-src https://*.youtube.com https://*.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self';">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Tin Tức & Tham Khảo — Coway Vina E-Learning</title>
+  <meta name="description" content="Cập nhật bản tin mới nhất từ Coway Vina và truy cập kho nội dung tham khảo Coway Vina Hub.">
+  <link rel="canonical" href="https://emacoway.github.io/cowayelearning/info.html">
+  <link rel="stylesheet" href="style.css?v=30">
+</head>
+<body>
+  <header id="app-header" class="site-header"></header>
+
+  <main class="main-full">
+    <section class="page-head">
+      <div class="container">
+        <h1>Tin tức & Tham khảo</h1>
+        <p>Cập nhật nhanh, đọc nhẹ nhàng</p>
+      </div>
+    </section>
+
+    <div class="container" style="padding-top:2rem;padding-bottom:3rem">
+      <div class="split-grid">
+        <!-- CỘT TRÁI: BẢN TIN -->
+        <section aria-labelledby="news-heading">
+          <div class="path-head">
+            <h2 id="news-heading">Bản tin Coway</h2>
+          </div>
+          <div id="news-list" class="news-grid">
+            <div class="skeleton"></div><div class="skeleton"></div>
+          </div>
+        </section>
+
+        <!-- CỘT PHẢI: COWAY VINA HUB, TÀI LIỆU & CÂU HỎI -->
+        <aside>
+          <section class="hub-highlight" aria-label="Coway Vina Hub">
+            <div>
+              <span style="font-size:0.78rem;font-weight:600;opacity:0.9">Kho nội dung</span>
+              <h2>Coway Vina Hub</h2>
+              <p>Bài đăng mẫu, tư liệu sản phẩm và nội dung bán hàng dùng ngay.</p>
+              <a href="https://emacoway.github.io/cowayvinahub/" target="_blank" rel="noopener noreferrer" class="btn-hub">
+                Mở Coway Vina Hub ↗
+              </a>
+            </div>
+            <img src="img/hub.svg" alt="" width="640" height="400">
+          </section>
+
+          <section class="card" style="margin-bottom:1.25rem" aria-labelledby="refs-heading">
+            <h2 id="refs-heading" class="card-title" style="margin-bottom:0.75rem">Tài liệu tham khảo</h2>
+            <div id="refs-list"></div>
+          </section>
+
+          <section class="card" aria-labelledby="feedback-heading">
+            <h2 id="feedback-heading" class="card-title">Bạn có câu hỏi?</h2>
+            <p class="text-muted" style="margin-bottom:0.85rem">Gửi cho đội ngũ EMA — chúng mình sẽ phản hồi sớm.</p>
+            <form id="hp-feedback-form" action="https://formsubmit.co/ducluong1990@gmail.com" method="POST">
+              <input type="hidden" name="_subject" value="Lien he moi tu Website - Coway E-Learning (Cau hoi tu HP)">
+              <input type="hidden" name="_template" value="table">
+              <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+
+              <div class="form-group">
+                <label class="form-label" for="fb-hp">Mã & Họ tên</label>
+                <input class="form-control" type="text" id="fb-hp" name="Ma_HP_Ho_Ten" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="fb-msg">Câu hỏi / chủ đề bạn muốn học thêm</label>
+                <textarea class="form-control" id="fb-msg" name="Cau_Hoi" rows="3" required placeholder="Về sản phẩm, chính sách..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Gửi câu hỏi</button>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Hộp thoại đọc chi tiết bài tin tức -->
+  <div id="news-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="nm-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span id="nm-tag" class="badge badge-blue"></span>
+          <h3 id="nm-title" class="card-title" style="margin-top:0.45rem;font-size:1.2rem"></h3>
+          <span id="nm-date" class="text-muted" style="font-size:0.8rem"></span>
+        </div>
+        <button type="button" id="nm-close" class="icon-btn" aria-label="Đóng">✕</button>
+      </div>
+      <div id="nm-body" style="font-size:0.95rem;white-space:pre-line;line-height:1.7"></div>
+    </div>
+  </div>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script src="common.js?v=30"></script>
+  <script>
+    (function () {
+      const sess = CowayApp.requireAuth(false);
+      if (!sess) return;
+      CowayApp.mountShell('info');
+
+      const el = CowayApp.el;
+      const clearEl = CowayApp.clearEl;
+      const icon = CowayApp.icon;
+
+      document.getElementById('fb-hp').value = sess.user.hp_code + ' - ' + sess.user.full_name;
+      CowayApp.bindFormSubmitValidation(document.getElementById('hp-feedback-form'));
+
+      const modal = document.getElementById('news-modal');
+      document.getElementById('nm-close').addEventListener('click', function () {
+        modal.classList.remove('show');
+      });
+      modal.addEventListener('click', function (ev) { if (ev.target === modal) modal.classList.remove('show'); });
+
+      function openNewsDetail(item) {
+        document.getElementById('nm-tag').textContent = item.tag || 'Bản tin';
+        document.getElementById('nm-title').textContent = item.title;
+        document.getElementById('nm-date').textContent = 'Ngày đăng: ' + String(item.published_date || '').slice(0, 10);
+        document.getElementById('nm-body').textContent = item.content_or_url || item.summary || '';
+        modal.classList.add('show');
+      }
+
+      CowayApp.loadAppData(false).then(function (res) {
+        if (!res || !res.ok) return;
+        const items = CowayApp.publicNewsRefs(res.news_refs);
+        const newsList = items.filter(function (i) { return i.type !== 'ref'; });
+        const refList = items.filter(function (i) { return i.type === 'ref'; });
+
+        const newsHost = document.getElementById('news-list');
+        clearEl(newsHost);
+        if (!newsList.length) {
+          newsHost.appendChild(el('p', { className: 'empty-note', style: 'grid-column:1/-1', text: 'Chưa có bài viết mới — bạn quay lại sau nhé.' }));
+        } else {
+          newsList.forEach(function (n) {
+            newsHost.appendChild(el('button', {
+              type: 'button',
+              className: 'news-card',
+              onClick: function () { openNewsDetail(n); }
+            }, [
+              el('div', { className: 'nc-img' }, [CowayApp.imgEl('img/news.svg', '')]),
+              el('div', { className: 'nc-body' }, [
+                el('div', { className: 'nc-meta' }, [
+                  el('span', { className: 'badge badge-blue', text: n.tag || 'Tin tức' }),
+                  el('span', { text: String(n.published_date || '').slice(0, 10) })
+                ]),
+                el('h3', { text: n.title }),
+                el('p', { text: n.summary || '' }),
+                el('span', { className: 'link-more', style: 'font-size:0.88rem' }, ['Đọc tiếp', icon('chevron', 14)])
+              ])
+            ]));
+          });
+        }
+
+        // Mở thẳng bài viết khi đi từ trang chủ (info.html#ID)
+        const wanted = decodeURIComponent(String(location.hash || '').slice(1));
+        if (wanted) {
+          const hit = newsList.find(function (n) { return String(n.item_id) === wanted; });
+          if (hit) openNewsDetail(hit);
+        }
+
+        const refsHost = document.getElementById('refs-list');
+        clearEl(refsHost);
+        if (!refList.length) {
+          refsHost.appendChild(el('p', { className: 'text-muted', text: 'Bạn xem kho chính Coway Vina Hub ở trên nhé.' }));
+        } else {
+          refList.forEach(function (r) {
+            const url = String(r.content_or_url || '').indexOf('http') === 0 ? r.content_or_url : CowayApp.CONFIG.COWAY_HUB_URL;
+            refsHost.appendChild(el('a', {
+              href: url,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              className: 'ref-link'
+            }, [
+              el('div', {}, [
+                el('strong', { text: r.title }),
+                r.summary ? el('span', { className: 'text-muted', text: r.summary }) : null
+              ]),
+              icon('external', 16)
+            ]));
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

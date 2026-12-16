@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.youtube.com https://*.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; frame-src https://*.youtube.com https://*.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self';">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Chương trình học — Coway Vina E-Learning</title>
+  <meta name="description" content="Lộ trình đào tạo theo 3 mảng Cody • HP • Nội bộ với video tương tác và bài kiểm tra ngắn.">
+  <link rel="canonical" href="https://emacoway.github.io/cowayelearning/learn.html">
+  <link rel="preload" href="fonts/inter-vietnamese-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=30">
+</head>
+<body>
+  <header id="app-header" class="site-header"></header>
+
+  <main class="main-full">
+    <section class="page-head has-tabs">
+      <div class="container">
+        <h1>Chương trình học</h1>
+        <p>Chọn mảng của bạn và học theo từng lộ trình</p>
+      </div>
+    </section>
+
+    <div class="container" style="padding-bottom:3rem">
+      <!-- 3 MẢNG: CODY • HP • NỘI BỘ -->
+      <div class="track-tabs" id="track-tabs" role="tablist" aria-label="Chọn mảng đào tạo"></div>
+
+      <!-- CHƯA ĐƯỢC CẤP QUYỀN -->
+      <section id="view-locked" class="lock-panel" style="display:none" aria-live="polite">
+        <img src="img/locked.svg" alt="" width="640" height="400">
+        <h2>Chưa được cấp quyền</h2>
+        <p id="locked-text">Mảng này chưa được mở cho tài khoản của bạn.</p>
+        <a id="locked-zalo" class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="#">Nhắn đội ngũ EMA</a>
+      </section>
+
+      <!-- LỘ TRÌNH CỦA MẢNG -->
+      <section id="view-path" style="display:none">
+        <div class="progress-card" id="progress-card">
+          <div class="ring" id="pg-ring" style="--p:0"><span id="pg-ring-text">0%</span></div>
+          <div>
+            <h3 id="pg-title">Lộ trình của bạn</h3>
+            <div class="progress-track"><div id="pg-bar" class="progress-fill" style="width:0%"></div></div>
+            <div class="text-muted" id="pg-sub" style="font-size:0.84rem"></div>
+          </div>
+          <div id="pg-next"></div>
+        </div>
+
+        <div class="path-head">
+          <h2 id="path-title">Lộ trình đào tạo</h2>
+          <div class="legend">
+            <span class="badge badge-req">Cần hoàn thành</span>
+            <span class="badge badge-idle">Tự chọn</span>
+          </div>
+        </div>
+        <div class="path-grid" id="path-grid"></div>
+      </section>
+
+      <!-- CHI TIẾT 1 LỘ TRÌNH -->
+      <section id="view-module" style="display:none;padding-top:1.75rem">
+        <nav class="breadcrumb" id="mod-crumb" aria-label="Đường dẫn"></nav>
+        <div class="module-hero">
+          <div class="mh-img" id="mod-img"></div>
+          <div>
+            <div id="mod-tags" style="display:flex;gap:0.4rem;flex-wrap:wrap"></div>
+            <h1 id="mod-title"></h1>
+            <p class="text-muted" id="mod-desc"></p>
+            <div style="max-width:360px;margin-top:0.75rem">
+              <div class="mini-track"><div class="mini-fill" id="mod-bar" style="width:0%"></div></div>
+              <div class="text-muted" id="mod-count" style="font-size:0.82rem;margin-top:0.3rem"></div>
+            </div>
+          </div>
+        </div>
+        <div class="lesson-grid" id="lesson-grid"></div>
+      </section>
+
+      <!-- PHÒNG HỌC: VIDEO CHỐNG TUA + BÀI KIỂM TRA -->
+      <section id="view-room" style="display:none;padding-top:1.75rem">
+        <nav class="breadcrumb" id="room-crumb" aria-label="Đường dẫn"></nav>
+        <div class="room-grid">
+          <div>
+            <div class="room-head">
+              <div>
+                <span id="room-cat" class="text-muted" style="font-size:0.84rem;font-weight:600"></span>
+                <h1 id="room-title"></h1>
+              </div>
+              <span id="room-badge" class="badge badge-idle">Bắt đầu</span>
+            </div>
+
+            <!-- Khối bao toàn màn hình (Giữ nguyên lớp khóa tua & hộp thoại mốc dừng khi phóng to) -->
+            <div id="video-fs-container" class="video-fs-container">
+              <div class="player-stage">
+                <div id="yt-player"></div>
+                <div id="video-shield" class="video-shield allow-first-tap" title="Video sẽ mở tua tự do sau khi bạn xem hết bài"></div>
+
+                <!-- Điểm dừng xác nhận ngắn sau mỗi 45-75 giây -->
+                <div id="checkpoint-overlay" class="checkpoint-modal">
+                  <span id="cp-tag" class="checkpoint-tag">Điểm dừng</span>
+                  <div class="checkpoint-title">Nghỉ một chút nhé ☕</div>
+                  <p id="cp-desc" class="checkpoint-desc">Bạn vừa xem xong một đoạn. Bấm tiếp tục khi bạn sẵn sàng.</p>
+                  <button type="button" id="cp-continue-btn" class="btn btn-primary btn-pill">Tiếp tục xem →</button>
+                </div>
+              </div>
+
+              <!-- Thanh điều khiển riêng (Tích hợp nút Toàn màn hình) -->
+              <div class="player-controls">
+                <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap">
+                  <button type="button" id="btn-play-pause" class="btn btn-primary btn-sm">▶ Phát bài học</button>
+                  <button type="button" id="btn-rewind-10" class="btn btn-outline btn-sm">↺ Lùi 10s</button>
+                  <button type="button" id="btn-fullscreen" class="btn btn-outline btn-sm">⛶ Toàn màn hình</button>
+                </div>
+                <div class="time-readout">
+                  <span id="time-curr">00:00</span> / <span id="time-total">00:00</span>
+                  • Điểm dừng <span id="cp-progress">0/0</span>
+                </div>
+                <div class="watch-bar">
+                  <div id="watch-bar-fill" class="watch-bar-fill"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bài kiểm tra ngắn -->
+            <div id="quiz-anchor" class="quiz-box">
+              <div class="quiz-intro">
+                <div>
+                  <h2 class="card-title" style="margin:0">Kiểm tra nhanh</h2>
+                  <p id="quiz-rule-note" class="text-muted"></p>
+                </div>
+                <span id="best-score-pill" class="badge badge-idle">Chưa làm</span>
+              </div>
+
+              <div id="quiz-locked-msg" class="soft-note">
+                <span class="ico" id="quiz-lock-ico"></span>
+                <span>Xem hết video là bài kiểm tra ngắn sẽ mở ra 🙂</span>
+              </div>
+
+              <div id="quiz-result-box" class="result-box" style="display:none"></div>
+
+              <form id="quiz-form" style="display:none">
+                <div id="quiz-questions"></div>
+                <button type="submit" id="quiz-submit-btn" class="btn btn-primary btn-block">Nộp bài</button>
+              </form>
+            </div>
+          </div>
+
+          <aside class="room-side card" aria-label="Các bài trong lộ trình">
+            <h2 class="card-title" id="side-title">Bài học trong lộ trình</h2>
+            <div class="side-list" id="side-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <div id="view-loading" class="path-grid" style="margin-top:2rem">
+        <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script src="common.js?v=30"></script>
+  <script>
+    (function () {
+      const sess = CowayApp.requireAuth(false);
+      if (!sess) return;
+      CowayApp.mountShell('learn');
+
+      const el = CowayApp.el;
+      const clearEl = CowayApp.clearEl;
+      const icon = CowayApp.icon;
+
+      document.getElementById('quiz-lock-ico').appendChild(icon('lock', 18));
+      document.getElementById('locked-zalo').setAttribute('href', CowayApp.CONFIG.ZALO_URL);
+
+      let appData = null;
+      let cur = null;
+      let allowed = [];
+      let route = { track: '', mod: '', lesson: '' };
+
+      let currentLesson = null;
+      let currentExamQuestions = [];
+      let ytPlayer = null;
+      let ytApiReady = false;
+      let monitorTimer = null;
+
+      let maxWatchedSec = 0;
+      let actualDuration = 0;
+      let checkpoints = [];
+      let passedSet = new Set();
+      let activeCheckpoint = null;
+      let videoCompleted = false;
+      let studySecondsAccum = 0;
+
+      /* ==================== ĐIỀU HƯỚNG: #MẢNG/LỘ_TRÌNH/BÀI ==================== */
+      function parseHash() {
+        const parts = String(location.hash || '').replace(/^#\/?/, '').split('/').map(function (p) {
+          try { return decodeURIComponent(p); } catch (e) { return p; }
+        });
+        return { track: (parts[0] || '').toUpperCase(), mod: parts[1] || '', lesson: parts[2] || '' };
+      }
+
+      function go(track, mod, lesson) {
+        const parts = [track, mod, lesson].filter(Boolean).map(encodeURIComponent);
+        const next = '#' + parts.join('/');
+        if (location.hash === next) render();
+        else location.hash = next;
+      }
+
+      function showView(id) {
+        ['view-locked', 'view-path', 'view-module', 'view-room', 'view-loading'].forEach(function (v) {
+          document.getElementById(v).style.display = v === id ? '' : 'none';
+        });
+        if (id !== 'view-room') leaveRoom();
+      }
+
+      function getLessonProgress(lessonId) {
+        if (!appData || !appData.progress) return null;
+        return appData.progress.find(function (p) { return String(p.lesson_id) === String(lessonId); }) || null;
+      }
+
+      function isBoolTrue(v) {
+        return v === true || String(v).toUpperCase() === 'TRUE';
+      }
+
+      function lessonStatus(prog) {
+        if (prog) {
+          if (String(prog.pass_status).toUpperCase() === 'PASS') return { text: 'Hoàn thành', cls: 'badge badge-pass', done: true };
+          if (Number(prog.attempts || 0) > 0) return { text: 'Làm lại nhé', cls: 'badge badge-warn' };
+          if (isBoolTrue(prog.video_completed)) return { text: 'Chờ kiểm tra', cls: 'badge badge-blue' };
+          if (Number(prog.watched_sec || 0) > 0) return { text: 'Đang học', cls: 'badge badge-blue' };
+        }
+        return { text: 'Bắt đầu', cls: 'badge badge-idle' };
+      }
+
+      /* ==================== THANH CHỌN MẢNG ==================== */
+      function renderTabs() {
+        const host = document.getElementById('track-tabs');
+        clearEl(host);
+        cur.tracks.forEach(function (t) {
+          const ok = allowed.indexOf(t.id) !== -1;
+          const prog = ok ? CowayApp.computeTrackProgress(cur, t.id, appData.lessons, appData.progress) : null;
+          host.appendChild(el('button', {
+            type: 'button',
+            role: 'tab',
+            'aria-selected': route.track === t.id ? 'true' : 'false',
+            className: 'track-tab' + (route.track === t.id ? ' selected' : '') + (ok ? '' : ' is-locked'),
+            onClick: function () { go(t.id); }
+          }, [
+            el('div', { className: 'tt-img tone-' + (t.tone || 'sky') }, [CowayApp.imgEl(t.image, '')]),
+            el('div', {}, [
+              el('div', { className: 'tt-name', text: t.name }),
+              el('div', { className: 'tt-sub' }, ok
+                ? [icon('check', 13), (prog.requiredTotal ? prog.percent + '% hoàn thành' : 'Đã mở')]
+                : [icon('lock', 13), 'Chưa được cấp quyền'])
+            ])
+          ]));
+        });
+      }
+
+      /* ==================== LỘ TRÌNH (DANH SÁCH THẺ CÓ ẢNH) ==================== */
+      function renderPath(track) {
+        const prog = CowayApp.computeTrackProgress(cur, track.id, appData.lessons, appData.progress);
+        const u = appData.user || sess.user;
+
+        document.getElementById('pg-ring').style.setProperty('--p', prog.percent);
+        document.getElementById('pg-ring-text').textContent = prog.percent + '%';
+        document.getElementById('pg-title').textContent = prog.requiredTotal
+          ? 'Bạn đã hoàn thành ' + prog.requiredDone + '/' + prog.requiredTotal + ' lộ trình cần học'
+          : 'Mảng ' + track.name + ' — học theo nhịp của bạn';
+        const lessonPct = prog.totalLessons ? Math.round((prog.passedLessons / prog.totalLessons) * 100) : 0;
+        document.getElementById('pg-bar').style.width = lessonPct + '%';
+        document.getElementById('pg-sub').textContent = prog.passedLessons + '/' + prog.totalLessons + ' bài học' +
+          (u.last_study_date ? ' • Học gần nhất: ' + String(u.last_study_date).slice(0, 10) : '');
+
+        // Gợi ý bước tiếp theo
+        const nextHost = document.getElementById('pg-next');
+        clearEl(nextHost);
+        const nextMod = prog.modules.find(function (s) { return s.module.required && s.total > 0 && !s.done && !s.locked; }) ||
+          prog.modules.find(function (s) { return s.total > 0 && !s.done && !s.locked; });
+        if (nextMod) {
+          nextHost.appendChild(el('button', {
+            type: 'button', className: 'btn btn-primary',
+            onClick: function () { go(track.id, nextMod.module.id); }
+          }, [nextMod.started ? 'Học tiếp' : 'Bắt đầu', icon('arrow', 16)]));
+        } else if (prog.requiredTotal && prog.requiredDone === prog.requiredTotal) {
+          nextHost.appendChild(el('span', { className: 'badge badge-pass', style: 'font-size:0.85rem;padding:0.4rem 0.8rem' }, [icon('check', 14), 'Hoàn thành mảng 🎉']));
+        }
+
+        document.getElementById('path-title').textContent = 'Lộ trình mảng ' + track.name;
+        const grid = document.getElementById('path-grid');
+        clearEl(grid);
+        if (!prog.modules.length) {
+          grid.appendChild(el('p', { className: 'empty-note', style: 'grid-column:1/-1', text: 'Mảng này đang được chuẩn bị nội dung — hẹn bạn sớm nhé!' }));
+        }
+        prog.modules.forEach(function (st, idx) {
+          const m = st.module;
+          const pct = st.total ? Math.round((st.passed / st.total) * 100) : 0;
+          let status;
+          if (st.done) status = el('span', { className: 'badge badge-pass' }, [icon('check', 12), 'Hoàn thành']);
+          else if (!st.total) status = el('span', { className: 'badge badge-idle', text: 'Sắp ra mắt' });
+          else if (st.locked) status = el('span', { className: 'badge badge-idle' }, [icon('lock', 12), 'Chưa mở']);
+          else if (st.started) status = el('span', { className: 'badge badge-blue', text: 'Đang học' });
+          else status = el('span', { className: 'text-muted', style: 'font-size:0.8rem', text: 'Chưa bắt đầu' });
+
+          const card = el('button', {
+            type: 'button',
+            className: 'path-card' + (st.locked ? ' is-locked' : ''),
+            'aria-disabled': st.locked ? 'true' : null,
+            onClick: function () {
+              if (st.locked) {
+                CowayApp.toast('Hoàn thành các lộ trình phía trước là mở được lộ trình này nhé.');
+                return;
+              }
+              go(track.id, m.id);
+            }
+          }, [
+            el('div', { className: 'path-thumb tone-' + (CowayApp.TONES[idx % CowayApp.TONES.length]) }, [
+              CowayApp.imgEl(m.image, m.name),
+              el('span', { className: 'step-no' + (st.done ? ' done' : '') }, st.done ? [icon('check', 16)] : String(idx + 1)),
+              el('span', { className: 'thumb-tag ' + (m.required ? 'badge badge-req' : 'badge badge-idle'), text: m.required ? 'Cần hoàn thành' : 'Tự chọn' })
+            ]),
+            el('div', { className: 'path-body' }, [
+              el('div', { className: 'path-title', text: m.name }),
+              el('div', { className: 'path-desc', text: m.desc || '' }),
+              st.total ? el('div', { className: 'mini-track' }, [el('div', { className: 'mini-fill' + (st.done ? ' done' : ''), style: 'width:' + pct + '%' })]) : null,
+              el('div', { className: 'path-foot' }, [
+                el('span', { text: st.total ? st.passed + '/' + st.total + ' bài' : '' }),
+                status
+              ])
+            ])
+          ]);
+          grid.appendChild(card);
+        });
+      }
+
+      function crumbs(host, items) {
+        clearEl(host);
+        items.forEach(function (it, i) {
+          if (i > 0) host.appendChild(icon('chevron', 14));
+          if (it.onClick) host.appendChild(el('a', { href: '#', onClick: function (ev) { ev.preventDefault(); it.onClick(); }, text: it.label }));
+          else host.appendChild(el('strong', { text: it.label }));
+        });
+      }
+
+      /* ==================== CHI TIẾT LỘ TRÌNH: DANH SÁCH BÀI ==================== */
+      function renderModule(track, st) {
+        const m = st.module;
+        crumbs(document.getElementById('mod-crumb'), [
+          { label: 'Chương trình học', onClick: function () { go(track.id); } },
+          { label: 'Mảng ' + track.name, onClick: function () { go(track.id); } },
+          { label: m.name }
+        ]);
+        const imgHost = document.getElementById('mod-img');
+        clearEl(imgHost);
+        imgHost.className = 'mh-img tone-' + (track.tone || 'sky');
+        imgHost.appendChild(CowayApp.imgEl(m.image, m.name));
+        const tags = document.getElementById('mod-tags');
+        clearEl(tags);
+        tags.appendChild(el('span', { className: m.required ? 'badge badge-req' : 'badge badge-idle', text: m.required ? 'Cần hoàn thành' : 'Tự chọn' }));
+        if (st.done) tags.appendChild(el('span', { className: 'badge badge-pass' }, [icon('check', 12), 'Hoàn thành']));
+        document.getElementById('mod-title').textContent = m.name;
+        document.getElementById('mod-desc').textContent = m.desc || '';
+        const pct = st.total ? Math.round((st.passed / st.total) * 100) : 0;
+        const bar = document.getElementById('mod-bar');
+        bar.style.width = pct + '%';
+        bar.className = 'mini-fill' + (st.done ? ' done' : '');
+        document.getElementById('mod-count').textContent = st.total ? 'Đã hoàn thành ' + st.passed + '/' + st.total + ' bài' : '';
+
+        const grid = document.getElementById('lesson-grid');
+        clearEl(grid);
+        if (!st.lessons.length) {
+          grid.appendChild(el('p', { className: 'empty-note', style: 'grid-column:1/-1', text: 'Bài học đang được cập nhật — hẹn bạn sớm nhé!' }));
+          return;
+        }
+        st.lessons.forEach(function (les, i) {
+          const disp = CowayApp.lessonDisplay(cur, les);
+          const stt = lessonStatus(getLessonProgress(les.lesson_id));
+          const dur = Number(les.duration_sec || 0);
+          grid.appendChild(el('button', {
+            type: 'button',
+            className: 'lesson-card',
+            onClick: function () { go(track.id, m.id, les.lesson_id); }
+          }, [
+            el('div', { className: 'lesson-thumb tone-' + CowayApp.TONES[i % CowayApp.TONES.length] }, [
+              CowayApp.imgEl(disp.image, les.title),
+              el('span', { className: 'play-dot' }, [icon(stt.done ? 'check' : 'play', 22)]),
+              el('span', { className: 'lesson-no', text: 'Bài ' + (i + 1) })
+            ]),
+            el('div', { className: 'lesson-body' }, [
+              el('div', { className: 'lesson-title', text: les.title }),
+              disp.summary ? el('div', { className: 'lesson-sum', text: disp.summary }) : null,
+              el('div', { className: 'lesson-foot' }, [
+                el('span', { style: 'display:inline-flex;align-items:center;gap:0.25rem' }, dur ? [icon('clock', 13), Math.max(1, Math.round(dur / 60)) + ' phút'] : ''),
+                el('span', { className: stt.cls, text: stt.text })
+              ])
+            ])
+          ]));
+        });
+      }
+
+      /* ==================== PHÒNG HỌC ==================== */
+      function renderSideList(track, st) {
+        document.getElementById('side-title').textContent = st.module.name;
+        const host = document.getElementById('side-list');
+        clearEl(host);
+        st.lessons.forEach(function (les, i) {
+          const disp = CowayApp.lessonDisplay(cur, les);
+          const stt = lessonStatus(getLessonProgress(les.lesson_id));
+          host.appendChild(el('button', {
+            type: 'button',
+            className: 'side-item' + (currentLesson && String(currentLesson.lesson_id) === String(les.lesson_id) ? ' active' : ''),
+            onClick: function () { go(track.id, st.module.id, les.lesson_id); }
+          }, [
+            CowayApp.imgEl(disp.image, ''),
+            el('div', {}, [
+              el('div', { className: 'si-title', text: (i + 1) + '. ' + les.title }),
+              el('span', { className: stt.cls, text: stt.text })
+            ])
+          ]));
+        });
+      }
+
+      function renderRoom(track, st, lesson) {
+        crumbs(document.getElementById('room-crumb'), [
+          { label: 'Mảng ' + track.name, onClick: function () { go(track.id); } },
+          { label: st.module.name, onClick: function () { go(track.id, st.module.id); } },
+          { label: lesson.title }
+        ]);
+        const isNewLesson = !currentLesson || String(currentLesson.lesson_id) !== String(lesson.lesson_id);
+        if (isNewLesson) openLesson(lesson, st.module, track);
+        renderSideList(track, st);
+      }
+
+      /* ==================== RENDER CHÍNH ==================== */
+      function render() {
+        if (!appData) return;
+        route = parseHash();
+        if (!route.track || !CowayApp.trackById(cur, route.track)) {
+          route.track = allowed[0] || (cur.tracks[0] && cur.tracks[0].id) || '';
+          route.mod = '';
+          route.lesson = '';
+          history.replaceState(null, '', '#' + encodeURIComponent(route.track));
+        }
+        renderTabs();
+        const track = CowayApp.trackById(cur, route.track);
+
+        if (allowed.indexOf(route.track) === -1) {
+          document.getElementById('locked-text').textContent = 'Mảng ' + track.name + ' chưa được mở cho tài khoản của bạn. Nếu bạn cần học mảng này, đội ngũ EMA sẽ hỗ trợ ngay.';
+          showView('view-locked');
+          return;
+        }
+
+        const prog = CowayApp.computeTrackProgress(cur, track.id, appData.lessons, appData.progress);
+        const st = route.mod ? prog.modules.find(function (s) { return s.module.id === route.mod; }) : null;
+
+        if (st && st.locked) {
+          CowayApp.toast('Hoàn thành các lộ trình phía trước là mở được lộ trình này nhé.');
+          go(track.id);
+          return;
+        }
+
+        if (st && route.lesson) {
+          const lesson = st.lessons.find(function (l) { return String(l.lesson_id) === String(route.lesson); });
+          if (lesson) {
+            showView('view-room');
+            renderRoom(track, st, lesson);
+            window.scrollTo({ top: 0 });
+            return;
+          }
+        }
+        if (st) {
+          showView('view-module');
+          renderModule(track, st);
+          return;
+        }
+        showView('view-path');
+        renderPath(track);
+      }
+
+      async function loadWorkspace(force) {
+        try {
+          const res = await CowayApp.loadAppData(force);
+          if (!res || !res.ok) {
+            CowayApp.toast((res && res.message) || 'Chưa tải được dữ liệu, bạn thử tải lại trang nhé.');
+            return;
+          }
+          appData = res;
+          appData.lessons = (res.lessons || []).slice().sort(function (a, b) { return Number(a.order_num || 0) - Number(b.order_num || 0); });
+          cur = CowayApp.getCurriculum(res.news_refs);
+          allowed = CowayApp.userTracks(res.user || sess.user, cur);
+          if (currentLesson) {
+            const fresh = appData.lessons.find(function (l) { return String(l.lesson_id) === String(currentLesson.lesson_id); });
+            if (fresh) currentLesson = fresh;
+          }
+          render();
+        } catch (err) {
+          CowayApp.toast('Kết nối đang chậm, bạn thử tải lại trang nhé.');
+        }
+      }
+
+      window.addEventListener('hashchange', render);
+
+      /* ==================== CHẾ ĐỘ PHÓNG TO TOÀN MÀN HÌNH ==================== */
+      const fsContainer = document.getElementById('video-fs-container');
+      const fsBtn = document.getElementById('btn-fullscreen');
+
+      function isCurrentlyFullscreen() {
+        return Boolean(
+          document.fullscreenElement === fsContainer ||
+          document.webkitFullscreenElement === fsContainer ||
+          fsContainer.classList.contains('pseudo-fullscreen')
+        );
+      }
+
+      function updateFullscreenButtonLabel() {
+        const active = isCurrentlyFullscreen();
+        fsBtn.textContent = active ? '✕ Thu nhỏ' : '⛶ Toàn màn hình';
+        if (active) document.body.classList.add('fs-locked');
+        else document.body.classList.remove('fs-locked');
+      }
+
+      async function exitAnyFullscreen() {
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        } catch (e) {}
+        fsContainer.classList.remove('pseudo-fullscreen');
+        if (screen.orientation && screen.orientation.unlock) {
+          try { screen.orientation.unlock(); } catch (e) {}
+        }
+        updateFullscreenButtonLabel();
+      }
+
+      fsBtn.addEventListener('click', async function () {
+        if (isCurrentlyFullscreen()) {
+          await exitAnyFullscreen();
+          return;
+        }
+        try {
+          if (fsContainer.requestFullscreen) {
+            await fsContainer.requestFullscreen();
+          } else if (fsContainer.webkitRequestFullscreen) {
+            fsContainer.webkitRequestFullscreen();
+          } else {
+            // Chế độ toàn màn hình tương thích Safari trên iPhone
+            fsContainer.classList.add('pseudo-fullscreen');
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(function () {});
+          }
+        } catch (err) {
+          fsContainer.classList.add('pseudo-fullscreen');
+        }
+        updateFullscreenButtonLabel();
+      });
+
+      document.addEventListener('fullscreenchange', updateFullscreenButtonLabel);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenButtonLabel);
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && fsContainer.classList.contains('pseudo-fullscreen')) {
+          exitAnyFullscreen();
+        }
+      });
+
+      /* ==================== TẮT PHỤ ĐỀ TỰ ĐỘNG & KHÓA TUA YOUTUBE ==================== */
+      function disableYoutubeAutoCaptions() {
+        if (!ytPlayer) return;
+        try {
+          if (typeof ytPlayer.unloadModule === 'function') {
+            ytPlayer.unloadModule('captions');
+            ytPlayer.unloadModule('cc');
+          }
+          if (typeof ytPlayer.setOption === 'function') {
+            ytPlayer.setOption('captions', 'track', {});
+            ytPlayer.setOption('cc', 'track', {});
+          }
+        } catch (e) {}
+      }
+
+      function ensureYoutubeApi() {
+        if (window.YT && window.YT.Player) {
+          ytApiReady = true;
+          return;
+        }
+        if (document.getElementById('yt-api-script')) return;
+        const tag = document.createElement('script');
+        tag.id = 'yt-api-script';
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+        window.onYouTubeIframeAPIReady = function () {
+          ytApiReady = true;
+          if (currentLesson) mountPlayer(currentLesson.youtube_id);
+        };
+      }
+
+      function localWatchKey(lessonId) {
+        return 'cw_watch_' + sess.user.hp_code + '_' + lessonId;
+      }
+
+      function saveLocalWatchState() {
+        if (!currentLesson) return;
+        localStorage.setItem(localWatchKey(currentLesson.lesson_id), JSON.stringify({
+          maxWatchedSec: maxWatchedSec,
+          passed: Array.from(passedSet),
+          videoCompleted: videoCompleted,
+          studySecondsAccum: studySecondsAccum
+        }));
+      }
+
+      function buildCheckpoints(durationSec, lesson) {
+        const list = [];
+        const dur = Math.floor(Number(durationSec || lesson.duration_sec || 0));
+        if (dur <= 20) return list;
+
+        const manualRaw = String(lesson.manual_checkpoints || '').trim();
+        if (manualRaw) {
+          manualRaw.split(',').forEach(function (part) {
+            const val = Math.floor(Number(part.trim()));
+            if (val >= 10 && val <= dur - 6 && list.indexOf(val) === -1) list.push(val);
+          });
+          list.sort(function (a, b) { return a - b; });
+          return list;
+        }
+
+        const step = Math.min(75, Math.max(45, Number(lesson.checkpoint_interval || 60)));
+        for (let t = step; t <= dur - 8; t += step) {
+          list.push(t);
+        }
+        return list;
+      }
+
+      // Rời phòng học: tạm dừng video & lưu vị trí đã xem
+      function leaveRoom() {
+        stopMonitor();
+        if (ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === 1) {
+          ytPlayer.pauseVideo();
+        }
+        if (currentLesson) saveLocalWatchState();
+        document.body.classList.remove('video-playing');
+        if (isCurrentlyFullscreen()) exitAnyFullscreen();
+      }
+
+      function openLesson(lesson, mod, track) {
+        if (currentLesson) saveLocalWatchState();
+        currentLesson = lesson;
+        currentExamQuestions = [];
+        document.getElementById('quiz-result-box').style.display = 'none';
+        document.getElementById('checkpoint-overlay').classList.remove('show');
+
+        document.getElementById('room-cat').textContent = 'Mảng ' + track.name + ' • ' + mod.name;
+        document.getElementById('room-title').textContent = lesson.title;
+
+        const serverProg = getLessonProgress(lesson.lesson_id);
+        let savedLocal = null;
+        try { savedLocal = JSON.parse(localStorage.getItem(localWatchKey(lesson.lesson_id)) || 'null'); } catch (e) {}
+
+        maxWatchedSec = Math.max(
+          serverProg ? Number(serverProg.watched_sec || 0) : 0,
+          savedLocal ? Number(savedLocal.maxWatchedSec || 0) : 0
+        );
+        videoCompleted = Boolean((serverProg && isBoolTrue(serverProg.video_completed)) || (savedLocal && savedLocal.videoCompleted));
+        passedSet = new Set(savedLocal && Array.isArray(savedLocal.passed) ? savedLocal.passed : []);
+        studySecondsAccum = savedLocal ? Number(savedLocal.studySecondsAccum || 0) : maxWatchedSec;
+        actualDuration = Number(lesson.duration_sec || 0);
+        checkpoints = buildCheckpoints(actualDuration, lesson);
+        if (videoCompleted) checkpoints.forEach(function (c) { passedSet.add(c); });
+        activeCheckpoint = null;
+
+        updateRoomStatusUI();
+        prepareAndRenderQuiz(true);
+        refreshReadout(maxWatchedSec);
+
+        ensureYoutubeApi();
+        if (ytApiReady) mountPlayer(lesson.youtube_id);
+      }
+
+      function mountPlayer(videoId) {
+        stopMonitor();
+        document.getElementById('video-shield').classList.add('allow-first-tap');
+        document.getElementById('btn-play-pause').textContent = '▶ Phát bài học';
+
+        if (ytPlayer && typeof ytPlayer.cueVideoById === 'function') {
+          ytPlayer.cueVideoById({ videoId: videoId, startSeconds: videoCompleted ? 0 : Math.floor(maxWatchedSec) });
+          return;
+        }
+
+        ytPlayer = new YT.Player('yt-player', {
+          videoId: videoId,
+          playerVars: {
+            controls: 0,
+            disablekb: 1,
+            rel: 0,
+            modestbranding: 1,
+            playsinline: 1,
+            fs: 0,
+            iv_load_policy: 3,
+            cc_load_policy: 0,
+            hl: 'vi'
+          },
+          events: {
+            onReady: function () {
+              disableYoutubeAutoCaptions();
+              if (!videoCompleted && maxWatchedSec > 2) {
+                ytPlayer.seekTo(Math.floor(maxWatchedSec), true);
+                ytPlayer.pauseVideo();
+              }
+              refreshReadout(maxWatchedSec);
+            },
+            onApiChange: function () {
+              disableYoutubeAutoCaptions();
+            },
+            onStateChange: onPlayerStateChange
+          }
+        });
+      }
+
+      function onPlayerStateChange(ev) {
+        const shield = document.getElementById('video-shield');
+        const playBtn = document.getElementById('btn-play-pause');
+
+        if (ev.data === YT.PlayerState.PLAYING) {
+          shield.classList.remove('allow-first-tap');
+          document.body.classList.add('video-playing');
+          playBtn.textContent = '⏸ Tạm dừng';
+
+          disableYoutubeAutoCaptions();
+          setTimeout(disableYoutubeAutoCaptions, 700);
+
+          const d = Math.floor(ytPlayer.getDuration() || 0);
+          if (d > 0 && Math.abs(d - actualDuration) > 3) {
+            actualDuration = d;
+            checkpoints = buildCheckpoints(actualDuration, currentLesson);
+            if (videoCompleted) checkpoints.forEach(function (c) { passedSet.add(c); });
+          }
+
+          if (ytPlayer.getPlaybackRate && ytPlayer.getPlaybackRate() !== 1) {
+            ytPlayer.setPlaybackRate(1);
+          }
+          startMonitor();
+        } else {
+          document.body.classList.remove('video-playing');
+          playBtn.textContent = '▶ Phát tiếp';
+          stopMonitor();
+        }
+
+        if (ev.data === YT.PlayerState.ENDED) {
+          const allCpDone = checkpoints.every(function (c) { return passedSet.has(c); });
+          if (videoCompleted || (maxWatchedSec >= actualDuration - 6 && allCpDone)) {
+            markVideoCompleted();
+          } else {
+            ytPlayer.seekTo(Math.floor(maxWatchedSec), true);
+            ytPlayer.pauseVideo();
+            CowayApp.toast('Bạn xem nốt các đoạn còn lại nhé.');
+          }
+        }
+      }
+
+      function startMonitor() {
+        stopMonitor();
+        let tickCount = 0;
+        monitorTimer = setInterval(function () {
+          if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+          if (ytPlayer.getPlaybackRate && ytPlayer.getPlaybackRate() !== 1) {
+            ytPlayer.setPlaybackRate(1);
+          }
+          if (tickCount < 4) disableYoutubeAutoCaptions();
+
+          const curr = ytPlayer.getCurrentTime() || 0;
+          tickCount++;
+          if (tickCount % 2 === 0) studySecondsAccum++;
+
+          if (!videoCompleted && curr > maxWatchedSec + 2.0) {
+            ytPlayer.seekTo(maxWatchedSec, true);
+            CowayApp.toast('Mình xem lần lượt từng đoạn nhé 🙂');
+            return;
+          }
+
+          if (!videoCompleted) {
+            for (let i = 0; i < checkpoints.length; i++) {
+              const cp = checkpoints[i];
+              if (!passedSet.has(cp) && curr >= cp) {
+                maxWatchedSec = cp;
+                triggerCheckpointPause(cp, i + 1, checkpoints.length);
+                return;
+              }
+            }
+          }
+
+          if (curr > maxWatchedSec) {
+            maxWatchedSec = curr;
+          }
+          refreshReadout(curr);
+
+          if (tickCount % 6 === 0) saveLocalWatchState();
+          if (tickCount % 50 === 0 && currentLesson) {
+            CowayApp.apiCall('save_video_progress', {
+              lesson_id: currentLesson.lesson_id,
+              watched_sec: Math.floor(maxWatchedSec),
+              video_completed: videoCompleted
+            }).catch(function () {});
+          }
+        }, 500);
+      }
+
+      function stopMonitor() {
+        if (monitorTimer) {
+          clearInterval(monitorTimer);
+          monitorTimer = null;
+        }
+      }
+
+      function triggerCheckpointPause(cpSec, indexNum, totalCp) {
+        activeCheckpoint = cpSec;
+        ytPlayer.pauseVideo();
+        saveLocalWatchState();
+
+        document.getElementById('cp-tag').textContent = 'Điểm dừng ' + indexNum + '/' + totalCp + ' • ' + CowayApp.formatTime(cpSec);
+        document.getElementById('cp-desc').textContent = 'Bạn vừa xem xong một đoạn. Bấm tiếp tục khi bạn sẵn sàng.';
+        document.getElementById('checkpoint-overlay').classList.add('show');
+      }
+
+      document.getElementById('cp-continue-btn').addEventListener('click', function () {
+        if (activeCheckpoint !== null) {
+          passedSet.add(activeCheckpoint);
+          activeCheckpoint = null;
+          saveLocalWatchState();
+        }
+        document.getElementById('checkpoint-overlay').classList.remove('show');
+        refreshReadout(maxWatchedSec);
+        if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden && ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === 1) {
+          ytPlayer.pauseVideo();
+          CowayApp.toast('Video tạm dừng khi bạn rời màn hình — quay lại học tiếp nhé.');
+        }
+      });
+
+      document.getElementById('btn-play-pause').addEventListener('click', function () {
+        if (!ytPlayer || !ytPlayer.getPlayerState) return;
+        if (activeCheckpoint !== null) {
+          document.getElementById('checkpoint-overlay').classList.add('show');
+          return;
+        }
+        const st = ytPlayer.getPlayerState();
+        if (st === 1) ytPlayer.pauseVideo();
+        else ytPlayer.playVideo();
+      });
+
+      document.getElementById('btn-rewind-10').addEventListener('click', function () {
+        if (!ytPlayer || !ytPlayer.getCurrentTime) return;
+        const target = Math.max(0, ytPlayer.getCurrentTime() - 10);
+        ytPlayer.seekTo(target, true);
+      });
+
+      function refreshReadout(currSec) {
+        const dur = actualDuration || (currentLesson ? currentLesson.duration_sec : 0) || 1;
+        document.getElementById('time-curr').textContent = CowayApp.formatTime(Math.max(currSec, maxWatchedSec));
+        document.getElementById('time-total').textContent = CowayApp.formatTime(dur);
+        document.getElementById('cp-progress').textContent = passedSet.size + '/' + checkpoints.length;
+        const pct = videoCompleted ? 100 : Math.min(100, Math.round((maxWatchedSec / dur) * 100));
+        document.getElementById('watch-bar-fill').style.width = pct + '%';
+      }
+
+      async function markVideoCompleted() {
+        if (!currentLesson) return;
+        videoCompleted = true;
+        maxWatchedSec = Math.max(maxWatchedSec, actualDuration);
+        checkpoints.forEach(function (c) { passedSet.add(c); });
+        saveLocalWatchState();
+        refreshReadout(actualDuration);
+
+        if (isCurrentlyFullscreen()) {
+          await exitAnyFullscreen();
+        }
+
+        prepareAndRenderQuiz(true);
+        updateRoomStatusUI();
+        CowayApp.toast('Bạn đã xem xong video! Làm bài kiểm tra nhanh nhé.');
+        document.getElementById('quiz-anchor').scrollIntoView({ behavior: 'smooth' });
+
+        try {
+          await CowayApp.apiCall('save_video_progress', {
+            lesson_id: currentLesson.lesson_id,
+            watched_sec: Math.floor(maxWatchedSec),
+            video_completed: true
+          });
+          CowayApp.invalidateAppData();
+        } catch (e) {}
+      }
+
+      /* ==================== THUẬT TOÁN TRỘN ĐỀ NGẪU NHIÊN (THEO TỶ LỆ ĐỘ KHÓ) ==================== */
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function computeDifficultyQuotas(total, pctEasy, pctMed, pctHard) {
+        const sumPct = (pctEasy + pctMed + pctHard) || 100;
+        const raw = [
+          { key: 'easy', val: (total * pctEasy) / sumPct },
+          { key: 'medium', val: (total * pctMed) / sumPct },
+          { key: 'hard', val: (total * pctHard) / sumPct }
+        ];
+        const quotas = {};
+        let used = 0;
+        raw.forEach(function (item) {
+          item.floored = Math.floor(item.val);
+          item.rem = item.val - item.floored;
+          quotas[item.key] = item.floored;
+          used += item.floored;
+        });
+        raw.sort(function (a, b) { return b.rem - a.rem; });
+        let left = total - used;
+        for (let i = 0; i < raw.length && left > 0; i++, left--) {
+          quotas[raw[i].key]++;
+        }
+        return quotas;
+      }
+
+      function drawRandomExamSet(bankQuestions) {
+        const cfg = (appData && appData.quiz_config) || { count: 20, easy: 60, medium: 25, hard: 15 };
+        const normalizedBank = (bankQuestions || []).map(function (q, idx) {
+          return {
+            bank_index: q.bank_index !== undefined ? Number(q.bank_index) : Number(q.index !== undefined ? q.index : idx),
+            q: q.q,
+            options: q.options || [],
+            level: q.level || 'easy'
+          };
+        });
+
+        const targetTotal = Math.min(normalizedBank.length, Math.max(1, Number(cfg.count || 20)));
+        if (normalizedBank.length <= targetTotal) {
+          return shuffleArray(normalizedBank);
+        }
+
+        const quotas = computeDifficultyQuotas(
+          targetTotal,
+          Number(cfg.easy !== undefined ? cfg.easy : 60),
+          Number(cfg.medium !== undefined ? cfg.medium : 25),
+          Number(cfg.hard !== undefined ? cfg.hard : 15)
+        );
+
+        const pools = {
+          easy: shuffleArray(normalizedBank.filter(function (x) { return x.level === 'easy'; })),
+          medium: shuffleArray(normalizedBank.filter(function (x) { return x.level === 'medium'; })),
+          hard: shuffleArray(normalizedBank.filter(function (x) { return x.level === 'hard'; }))
+        };
+
+        const picked = [];
+        const leftovers = [];
+
+        ['easy', 'medium', 'hard'].forEach(function (lvl) {
+          const need = quotas[lvl] || 0;
+          const pool = pools[lvl];
+          for (let i = 0; i < pool.length; i++) {
+            if (i < need) picked.push(pool[i]);
+            else leftovers.push(pool[i]);
+          }
+        });
+
+        // Bù tự động nếu một nhóm độ khó trong ngân hàng có ít câu hơn hạn ngạch
+        if (picked.length < targetTotal) {
+          const extraPool = shuffleArray(leftovers);
+          const missing = targetTotal - picked.length;
+          for (let k = 0; k < missing && k < extraPool.length; k++) {
+            picked.push(extraPool[k]);
+          }
+        }
+
+        return shuffleArray(picked);
+      }
+
+      function updateRoomStatusUI() {
+        const prog = getLessonProgress(currentLesson.lesson_id);
+        const roomBadge = document.getElementById('room-badge');
+        const scorePill = document.getElementById('best-score-pill');
+
+        if (prog && String(prog.pass_status).toUpperCase() === 'PASS') {
+          roomBadge.className = 'badge badge-pass';
+          roomBadge.textContent = '✓ Hoàn thành';
+          scorePill.className = 'badge badge-pass';
+          scorePill.textContent = 'Điểm tốt nhất: ' + prog.best_score + '%';
+        } else if (prog && Number(prog.attempts || 0) > 0) {
+          roomBadge.className = 'badge badge-warn';
+          roomBadge.textContent = 'Làm lại nhé';
+          scorePill.className = 'badge badge-warn';
+          scorePill.textContent = 'Điểm tốt nhất: ' + prog.best_score + '%';
+        } else {
+          roomBadge.className = videoCompleted ? 'badge badge-blue' : 'badge badge-idle';
+          roomBadge.textContent = videoCompleted ? 'Sẵn sàng kiểm tra' : 'Đang học';
+          scorePill.className = 'badge badge-idle';
+          scorePill.textContent = 'Chưa làm';
+        }
+      }
+
+      function prepareAndRenderQuiz(forceRedraw) {
+        const lockedMsg = document.getElementById('quiz-locked-msg');
+        const quizForm = document.getElementById('quiz-form');
+        const qContainer = document.getElementById('quiz-questions');
+        const threshold = (appData && appData.pass_threshold) || 85;
+        const bankQuestions = (currentLesson && currentLesson.questions) || [];
+
+        if (!bankQuestions.length) {
+          document.getElementById('quiz-rule-note').textContent = 'Bài này chưa có câu hỏi kiểm tra.';
+          lockedMsg.style.display = videoCompleted ? 'none' : 'flex';
+          quizForm.style.display = 'none';
+          return;
+        }
+
+        if (!videoCompleted) {
+          const cfg = (appData && appData.quiz_config) || { count: 20 };
+          const expected = Math.min(bankQuestions.length, Number(cfg.count || 20));
+          document.getElementById('quiz-rule-note').textContent = expected + ' câu hỏi ngắn • Đạt từ ' + threshold + '%';
+          lockedMsg.style.display = 'flex';
+          quizForm.style.display = 'none';
+          return;
+        }
+
+        lockedMsg.style.display = 'none';
+        if (forceRedraw || !currentExamQuestions.length) {
+          currentExamQuestions = drawRandomExamSet(bankQuestions);
+        }
+
+        const minCorrect = Math.ceil((threshold / 100) * currentExamQuestions.length);
+        document.getElementById('quiz-rule-note').textContent =
+          currentExamQuestions.length + ' câu hỏi • Đúng từ ' + minCorrect + ' câu là hoàn thành';
+
+        quizForm.style.display = 'block';
+        clearEl(qContainer);
+
+        currentExamQuestions.forEach(function (qItem, qIdx) {
+          const card = el('div', { className: 'q-card' });
+          card.appendChild(el('div', { className: 'q-title', text: (qIdx + 1) + '. ' + qItem.q }));
+
+          (qItem.options || []).forEach(function (optText, optIdx) {
+            const radio = el('input', {
+              type: 'radio',
+              name: 'q_' + qIdx,
+              value: String(optIdx),
+              required: 'required'
+            });
+            const label = el('label', { className: 'opt-label' }, [
+              radio,
+              el('span', { text: String.fromCharCode(65 + optIdx) + '. ' + optText })
+            ]);
+            card.appendChild(label);
+          });
+          qContainer.appendChild(card);
+        });
+      }
+
+      document.getElementById('quiz-form').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        if (!currentLesson || !currentExamQuestions.length) return;
+
+        const submissions = [];
+        const legacyAnswers = [];
+
+        for (let i = 0; i < currentExamQuestions.length; i++) {
+          const checked = document.querySelector('input[name="q_' + i + '"]:checked');
+          if (!checked) {
+            CowayApp.toast('Bạn chọn đáp án cho câu ' + (i + 1) + ' nhé.');
+            return;
+          }
+          const choiceNum = Number(checked.value);
+          submissions.push({
+            bank_index: currentExamQuestions[i].bank_index,
+            choice: choiceNum
+          });
+          legacyAnswers[currentExamQuestions[i].bank_index] = choiceNum;
+        }
+
+        const btn = document.getElementById('quiz-submit-btn');
+        btn.disabled = true;
+        btn.textContent = 'Đang chấm bài...';
+
+        try {
+          const res = await CowayApp.apiCall('submit_quiz', {
+            lesson_id: currentLesson.lesson_id,
+            submissions: submissions,
+            answers: legacyAnswers,
+            study_seconds: studySecondsAccum
+          });
+
+          if (!res || !res.ok) {
+            CowayApp.toast((res && res.message) || 'Chưa gửi được bài, bạn thử lại nhé.');
+            return;
+          }
+
+          const resBox = document.getElementById('quiz-result-box');
+          clearEl(resBox);
+          resBox.style.display = 'flex';
+          resBox.className = 'result-box ' + (res.passed ? 'ok' : 'retry');
+
+          const actions = el('div', { style: 'display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem' });
+          if (res.passed) {
+            const st = currentStateForLesson();
+            const idx = st ? st.lessons.findIndex(function (l) { return String(l.lesson_id) === String(currentLesson.lesson_id); }) : -1;
+            const nextLesson = st && idx >= 0 ? st.lessons[idx + 1] : null;
+            if (nextLesson) {
+              actions.appendChild(el('button', {
+                type: 'button', className: 'btn btn-primary btn-sm',
+                onClick: function () { go(route.track, route.mod, nextLesson.lesson_id); }
+              }, ['Bài tiếp theo', icon('arrow', 14)]));
+            } else {
+              actions.appendChild(el('button', {
+                type: 'button', className: 'btn btn-primary btn-sm',
+                onClick: function () { go(route.track); }
+              }, ['Về lộ trình', icon('arrow', 14)]));
+            }
+          } else {
+            actions.appendChild(el('button', {
+              type: 'button', className: 'btn btn-primary btn-sm',
+              onClick: function () {
+                document.getElementById('quiz-form').scrollIntoView({ behavior: 'smooth' });
+              }
+            }, [icon('refresh', 14), 'Làm lại']));
+          }
+
+          resBox.appendChild(el('div', { className: 'result-emoji', text: res.passed ? '🎉' : '💪' }));
+          resBox.appendChild(el('div', {}, [
+            el('div', {
+              className: 'card-title',
+              text: res.passed
+                ? 'Tuyệt vời! Bạn đã hoàn thành bài học (' + res.score_percent + '%)'
+                : 'Gần được rồi! Bạn đạt ' + res.score_percent + '%'
+            }),
+            el('p', {
+              style: 'font-size:0.9rem;color:#3d5068',
+              text: 'Đúng ' + res.correct_count + '/' + res.total_questions + ' câu. ' +
+                (res.passed
+                  ? 'Kết quả đã được lưu lại.'
+                  : 'Cần ' + res.pass_threshold + '% — bạn có thể xem lại video hoặc làm lại ngay với bộ câu hỏi mới.')
+            }),
+            actions
+          ]));
+
+          // Nếu chưa đạt, tự động trộn ngay bộ đề ngẫu nhiên mới cho lượt thi kế tiếp
+          if (!res.passed) {
+            prepareAndRenderQuiz(true);
+          } else {
+            document.getElementById('quiz-form').style.display = 'none';
+          }
+
+          await loadWorkspace(true);
+          updateRoomStatusUI();
+          resBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch (err) {
+          CowayApp.toast('Chưa gửi được bài, bạn thử lại nhé.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Nộp bài';
+        }
+      });
+
+      function currentStateForLesson() {
+        if (!cur || !route.track) return null;
+        const prog = CowayApp.computeTrackProgress(cur, route.track, appData.lessons, appData.progress);
+        return prog.modules.find(function (s) { return s.module.id === route.mod; }) || null;
+      }
+
+      loadWorkspace(false);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.youtube.com https://*.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; frame-src https://*.youtube.com https://*.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self';">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Giới thiệu chung — Coway Vina E-Learning</title>
+  <link rel="canonical" href="https://emacoway.github.io/cowayelearning/home.html">
+  <link rel="preload" href="fonts/inter-vietnamese-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=30">
+</head>
+<body>
+  <header id="app-header" class="site-header"></header>
+
+  <main class="main-full">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow" id="hero-hello">Xin chào 👋</span>
+          <h1 class="hero-title" id="hero-title">Học nhẹ nhàng,
+tiến bộ mỗi ngày</h1>
+          <p class="hero-sub" id="hero-sub">Không gian học tập của gia đình Coway Vina.</p>
+          <div class="hero-actions">
+            <a href="learn.html" class="btn btn-primary btn-pill" id="hero-cta">Vào chương trình học</a>
+            <a href="#ema" class="btn btn-ghost">Gặp đội ngũ EMA</a>
+          </div>
+          <div class="greet-strip" id="hero-tracks"></div>
+        </div>
+        <div class="hero-art">
+          <img src="img/hero.svg" alt="Minh họa học tập cùng Coway" width="760" height="480">
+        </div>
+      </div>
+    </section>
+
+    <!-- GIỚI THIỆU CHUNG -->
+    <section class="section" id="intro" aria-labelledby="intro-title">
+      <div class="container">
+        <div id="intro-head"></div>
+        <div class="intro-grid" id="intro-cards"></div>
+      </div>
+    </section>
+
+    <!-- CHƯƠNG TRÌNH HỌC -->
+    <section class="section section-alt" id="programs" aria-label="Chương trình học">
+      <div class="container">
+        <div id="programs-head"></div>
+        <div class="track-grid" id="track-grid">
+          <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ĐỘI NGŨ EMA -->
+    <section class="section" id="ema" aria-label="Đội ngũ EMA">
+      <div class="container">
+        <div id="ema-head"></div>
+        <div class="ema-wrap">
+          <div class="ema-art"><img src="img/ema.svg" alt="Đội ngũ EMA" width="640" height="400"></div>
+          <div>
+            <p id="ema-intro" style="font-size:1.05rem;color:#3d5068"></p>
+            <div class="ema-grid" id="ema-members"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIN TỨC -->
+    <section class="section section-alt" id="news" aria-label="Tin tức mới">
+      <div class="container">
+        <div id="news-head"></div>
+        <div class="news-grid" id="news-grid"></div>
+        <div style="text-align:center;margin-top:1.5rem">
+          <a href="info.html" class="btn btn-outline">Xem tất cả tin tức & tài liệu</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script src="common.js?v=30"></script>
+  <script>
+    (function () {
+      const sess = CowayApp.requireAuth(false);
+      if (!sess) return;
+      CowayApp.mountShell(location.hash === '#ema' ? 'ema' : 'home');
+
+      const el = CowayApp.el;
+      const clearEl = CowayApp.clearEl;
+      const icon = CowayApp.icon;
+
+      document.getElementById('intro-head').appendChild(CowayApp.sectionTitle('Giới thiệu chung'));
+      document.getElementById('programs-head').appendChild(CowayApp.sectionTitle('Chương trình học', 'Chọn mảng phù hợp với công việc của bạn'));
+      document.getElementById('ema-head').appendChild(CowayApp.sectionTitle('Đội ngũ EMA'));
+      document.getElementById('news-head').appendChild(CowayApp.sectionTitle('Tin tức mới'));
+
+      const firstName = String(sess.user.full_name || '').trim().split(/\s+/).pop() || sess.user.hp_code;
+      document.getElementById('hero-hello').textContent = 'Xin chào, ' + firstName + ' 👋';
+
+      function renderHome(data) {
+        const cur = CowayApp.getCurriculum(data.news_refs);
+        const user = data.user || sess.user;
+        const allowed = CowayApp.userTracks(user, cur);
+        const lessons = data.lessons || [];
+        const progress = data.progress || [];
+
+        // Hero
+        document.getElementById('hero-title').textContent = cur.home.hero_title;
+        document.getElementById('hero-sub').textContent = cur.home.hero_sub;
+        const trackChips = document.getElementById('hero-tracks');
+        clearEl(trackChips);
+        if (allowed.length) {
+          trackChips.appendChild(el('span', { text: 'Mảng của bạn:' }));
+          allowed.forEach(function (id) {
+            const t = CowayApp.trackById(cur, id);
+            if (t) trackChips.appendChild(el('a', { href: 'learn.html#' + t.id, className: 'chip' }, [icon('book', 14), t.name]));
+          });
+          document.getElementById('hero-cta').setAttribute('href', 'learn.html#' + allowed[0]);
+        }
+
+        // Giới thiệu chung
+        const introHead = document.getElementById('intro-head');
+        clearEl(introHead);
+        introHead.appendChild(CowayApp.sectionTitle(cur.home.intro_title || 'Giới thiệu chung', cur.home.intro_text));
+        const introCards = document.getElementById('intro-cards');
+        clearEl(introCards);
+        (cur.home.highlights || []).slice(0, 3).forEach(function (h) {
+          introCards.appendChild(el('div', { className: 'intro-card' }, [
+            el('div', { className: 'ic-icon' }, [icon(h.icon || 'star', 26)]),
+            el('h3', { text: h.title }),
+            el('p', { text: h.text })
+          ]));
+        });
+
+        // Chương trình học — 3 mảng
+        const grid = document.getElementById('track-grid');
+        clearEl(grid);
+        cur.tracks.forEach(function (t) {
+          const ok = allowed.indexOf(t.id) !== -1;
+          const prog = CowayApp.computeTrackProgress(cur, t.id, lessons, progress);
+          const modCount = CowayApp.modulesOfTrack(cur, t.id).length;
+          const card = el('a', {
+            href: 'learn.html#' + t.id,
+            className: 'track-card' + (ok ? '' : ' is-locked')
+          }, [
+            el('div', { className: 'track-thumb tone-' + (t.tone || 'sky') }, [
+              CowayApp.imgEl(t.image, 'Mảng ' + t.name),
+              ok
+                ? (prog.passedLessons > 0 ? el('span', { className: 'track-lock track-open' }, [icon('check', 14), prog.percent + '% hoàn thành']) : null)
+                : el('span', { className: 'track-lock' }, [icon('lock', 14), 'Chưa được cấp quyền'])
+            ]),
+            el('div', { className: 'track-body' }, [
+              el('div', { className: 'track-name', text: 'Mảng ' + t.name }),
+              el('div', { className: 'track-tagline', text: t.tagline || '' }),
+              el('div', { className: 'track-desc', text: t.desc || '' }),
+              el('div', { className: 'meta-dots' }, [
+                el('span', { text: modCount + ' lộ trình' }),
+                el('span', { text: prog.totalLessons + ' bài học' })
+              ]),
+              el('span', { className: 'link-more' }, ['Xem chi tiết', icon('chevron', 16)])
+            ])
+          ]);
+          grid.appendChild(card);
+        });
+
+        // Đội ngũ EMA
+        document.getElementById('ema-intro').textContent = cur.ema.intro || '';
+        const mHost = document.getElementById('ema-members');
+        clearEl(mHost);
+        (cur.ema.members || []).forEach(function (m) {
+          const links = [];
+          if (m.phone) links.push(el('a', { href: 'https://zalo.me/' + String(m.phone).replace(/\D/g, ''), target: '_blank', rel: 'noopener noreferrer' }, [icon('chat', 13), 'Zalo']));
+          if (m.email) links.push(el('a', { href: 'mailto:' + m.email }, [icon('mail', 13), 'Email']));
+          mHost.appendChild(el('div', { className: 'member-card' }, [
+            CowayApp.imgEl(m.photo || 'img/avatar.svg', m.name, '', 'img/avatar.svg'),
+            el('div', {}, [
+              el('strong', { text: m.name }),
+              el('div', { className: 'm-role', text: m.role || '' }),
+              links.length ? el('div', { className: 'member-links' }, links) : null
+            ])
+          ]));
+        });
+
+        // Tin tức mới
+        const newsHost = document.getElementById('news-grid');
+        clearEl(newsHost);
+        const news = CowayApp.publicNewsRefs(data.news_refs).filter(function (n) { return n.type !== 'ref'; }).slice(0, 3);
+        if (!news.length) {
+          newsHost.appendChild(el('p', { className: 'empty-note', style: 'grid-column:1/-1', text: 'Chưa có tin mới — bạn quay lại sau nhé.' }));
+        }
+        news.forEach(function (n) {
+          newsHost.appendChild(el('a', { href: 'info.html#' + encodeURIComponent(n.item_id || ''), className: 'news-card' }, [
+            el('div', { className: 'nc-img' }, [CowayApp.imgEl('img/news.svg', '')]),
+            el('div', { className: 'nc-body' }, [
+              el('div', { className: 'nc-meta' }, [
+                el('span', { className: 'badge badge-blue', text: n.tag || 'Tin tức' }),
+                el('span', { text: String(n.published_date || '').slice(0, 10) })
+              ]),
+              el('h3', { text: n.title }),
+              el('p', { text: n.summary || '' })
+            ])
+          ]));
+        });
+      }
+
+      CowayApp.loadAppData(false).then(function (res) {
+        if (!res || !res.ok) {
+          CowayApp.toast((res && res.message) || 'Chưa tải được dữ liệu, bạn thử tải lại trang nhé.');
+          return;
+        }
+        renderHome(res);
+      }).catch(function () {
+        CowayApp.toast('Kết nối đang chậm, bạn thử tải lại trang nhé.');
+      });
+
+      // Đổi menu đang chọn khi cuộn tới Đội ngũ EMA
+      if ('IntersectionObserver' in window) {
+        const emaSec = document.getElementById('ema');
+        const io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            CowayApp.setActiveNav(e.isIntersecting ? 'ema' : 'home');
+          });
+        }, { rootMargin: '-45% 0px -45% 0px' });
+        io.observe(emaSec);
+      }
+    })();
+  </script>
+</body>
+</html>

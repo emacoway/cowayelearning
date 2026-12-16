@@ -1,0 +1,35 @@
+# Coway Vina E-Learning — Cổng Đào Tạo Trực Tuyến Coway Vina (Cody • HP • Nội bộ)
+
+> Nền tảng đào tạo trực tuyến nội bộ tại Coway Vina, chia theo 3 mảng: Cody (kỹ thuật & chăm sóc tại nhà), HP (Health Planner) và Nội bộ (văn phòng), tích hợp học video tương tác theo chặng, kiểm tra đánh giá năng lực chuẩn hóa và kết nối trực tiếp với kho tư liệu bán hàng Coway Vina Hub.
+
+## Thông tin định danh & Quản trị hệ thống
+- **Tên hệ thống:** Coway E-Learning (Coway Vina Training Portal)
+- **Đơn vị áp dụng:** Đội ngũ Health Planner (HP) & Quản lý đào tạo tại Coway Vina
+- **Người tạo & Quản trị hệ thống:** Nguyễn Đức Lương
+- **Điện thoại / Zalo hỗ trợ:** 0966545091 (https://zalo.me/0966545091)
+- **Email công việc:** luongnd@cowayvina.com.vn
+- **Cổng đăng nhập chính thức:** https://emacoway.github.io/cowayelearning/
+- **Kho nội dung tham khảo liên kết:** https://emacoway.github.io/cowayvinahub/
+
+## Cơ chế đào tạo & Tiêu chuẩn hoàn thành
+- **3 mảng đào tạo:** Cody • HP • Nội bộ. Mỗi tài khoản được cấp quyền theo mảng; mảng chưa được cấp hiển thị "Chưa được cấp quyền".
+- **Lộ trình trực quan:** Mỗi mảng gồm các lộ trình có ảnh minh họa; quản trị viên chọn lộ trình nào cần hoàn thành (bắt buộc Pass) và có thể bật học theo thứ tự.
+- **Học tập tập trung:** Mỗi bài giảng video dài trung bình 12–18 phút có cơ chế khóa tua vượt đoạn chưa nghe và tạm dừng định kỳ mỗi 45–75 giây để học viên xác nhận đang theo dõi.
+- **Tiêu chuẩn đạt (Pass):** Sau khi hoàn thành thời lượng video, học viên thực hiện bài kiểm tra trắc nghiệm cuối bài và cần đạt tối thiểu 85% câu trả lời đúng trở lên để được ghi nhận hoàn thành bài học.
+
+## Danh mục 11 Lộ trình của mảng HP
+1. Tổng quan Coway Global & Coway Vina
+2. Dịch vụ chăm sóc định kỳ Heart Service
+3. Cơ cấu Đội ngũ Coway (HP, HM, Cody)
+4. Hệ thống máy lọc không khí Coway (công nghệ màng lọc & các dòng máy)
+5. Hệ thống máy lọc nước Coway (công nghệ lọc & các dòng máy)
+6. Chương trình & Nghiệp vụ CCP
+7. Quy chế tuân thủ & Chuẩn mực thương hiệu
+8. Quy định bảo mật Dữ liệu cá nhân khách hàng
+9. Gói sản phẩm/dịch vụ, Hình thức thanh toán, Khu vực cung cấp dịch vụ, Quy định tính Key-in & Net Sales
+10. Chính sách bán hàng và Chính sách hoa hồng HP
+11. Hệ thống video Kỹ năng mềm tư vấn & chăm sóc khách hàng
+
+## Tài nguyên công khai liên quan
+- [Cổng chào Coway E-Learning](https://emacoway.github.io/cowayelearning/): Trang đăng nhập học viên HP và gửi yêu cầu hỗ trợ cấp mã tài khoản.
+- [Coway Vina Hub](https://ducluong1990.github.io/cowayvinahub/): Trung tâm nội dung mẫu, bài viết truyền thông và tư liệu tham khảo dành cho đội ngũ HP Coway Vina.

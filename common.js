@@ -15,9 +15,9 @@
     FAVICON_URL: '',
 
     // 3. CẤU HÌNH LIÊN KẾT HỖ TRỢ HP & HỆ SINH THÁI COWAY:
-    AI_ASSISTANT_URL: 'https://ducluong1990.github.io/cowayfaq/index.html#tro-ly',
-    COWAY_HUB_URL: 'https://ducluong1990.github.io/cowayvinahub/',
-    FAQ_URL: 'https://ducluong1990.github.io/cowayfaq/index.html',
+    AI_ASSISTANT_URL: 'https://emacoway.github.io/cowayfaq/index.html#tro-ly',
+    COWAY_HUB_URL: 'https://emacoway.github.io/cowayvinahub/',
+    FAQ_URL: 'https://emacoway.github.io/cowayfaq/index.html',
 
     HOTLINE: '0966545091',
     ZALO_URL: 'https://zalo.me/0966545091',

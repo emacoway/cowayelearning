@@ -27,7 +27,7 @@
     // 4. THÔNG TIN NGƯỜI TẠO WEBSITE:
     CREATOR_NAME: 'Nguyễn Đức Lương',
     CREATOR_PHONE: '0966545091',
-    CREATOR_EMAIL: 'luongnd@cowayvina.com.vn',
+    CREATOR_EMAIL: 'edu_infor@cowayvina.com.vn',
     NOTIFY_EMAIL: 'ducluong1990@gmail.com'
   };
 

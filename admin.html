@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.youtube.com https://*.ytimg.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; frame-src https://*.youtube.com https://*.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self';">
   <meta name="robots" content="noindex, nofollow">
   <title>Quản Trị Hệ Thống — Coway Vina E-Learning Admin</title>
-  <link rel="stylesheet" href="style.css?v=30">
+  <link rel="stylesheet" href="style.css?v=31">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -27,7 +27,8 @@
       <button type="button" class="tab-btn" data-tab="tab-users">Tài khoản & Phân quyền</button>
       <button type="button" class="tab-btn" data-tab="tab-tracks">Mảng & Lộ trình</button>
       <button type="button" class="tab-btn" data-tab="tab-lessons">Bài học & Ngân hàng đề</button>
-      <button type="button" class="tab-btn" data-tab="tab-home">Trang chủ & Đội ngũ EMA</button>
+      <button type="button" class="tab-btn" data-tab="tab-home">Trang chủ</button>
+      <button type="button" class="tab-btn" data-tab="tab-ema">Đội ngũ EMA</button>
       <button type="button" class="tab-btn" data-tab="tab-news">Tin tức & Cài đặt</button>
     </div>
 
@@ -304,11 +305,11 @@
       </div>
     </section>
 
-    <!-- TAB 5: TRANG CHỦ & ĐỘI NGŨ EMA -->
+    <!-- TAB 5: TRANG CHỦ -->
     <section id="tab-home" class="admin-pane" style="display:none">
       <div class="split-grid" style="grid-template-columns:1fr 1fr">
         <div class="card">
-          <h2 class="card-title">Banner & Giới thiệu chung</h2>
+          <h2 class="card-title">Banner trang chủ</h2>
           <div class="form-group">
             <label class="form-label" for="h-hero-title">Tiêu đề banner (xuống dòng bằng Enter)</label>
             <textarea id="h-hero-title" class="form-control" rows="2"></textarea>
@@ -325,29 +326,70 @@
             <label class="form-label" for="h-intro-text">Đoạn giới thiệu (ngắn gọn)</label>
             <textarea id="h-intro-text" class="form-control" rows="3"></textarea>
           </div>
-          <span class="form-label">3 điểm nổi bật</span>
-          <div id="h-highlights"></div>
         </div>
-
         <div class="card">
-          <h2 class="card-title">Đội ngũ EMA</h2>
-          <div class="form-group">
-            <label class="form-label" for="h-ema-intro">Lời giới thiệu</label>
-            <textarea id="h-ema-intro" class="form-control" rows="2"></textarea>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
-            <span class="form-label" style="margin:0">Thành viên</span>
-            <button type="button" id="btn-add-member" class="btn btn-outline btn-sm">+ Thêm thành viên</button>
-          </div>
-          <div id="h-members"></div>
+          <h2 class="card-title">3 điểm nổi bật</h2>
+          <div id="h-highlights"></div>
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:1rem">
-        <button type="button" id="btn-save-home" class="btn btn-primary">Lưu Trang chủ & EMA</button>
+        <button type="button" id="btn-save-home" class="btn btn-primary">Lưu Trang chủ</button>
       </div>
     </section>
 
-    <!-- TAB 6: TIN TỨC, TỶ LỆ ĐỀ NGẪU NHIÊN & CÀI ĐẶT -->
+    <!-- TAB 6: ĐỘI NGŨ EMA (TRANG RIÊNG ema.html) -->
+    <section id="tab-ema" class="admin-pane" style="display:none">
+      <div class="split-grid" style="grid-template-columns:1fr 1fr">
+        <div>
+          <div class="card" style="margin-bottom:1.25rem">
+            <h2 class="card-title">Giới thiệu & Sứ mệnh</h2>
+            <div class="form-group">
+              <label class="form-label" for="e-hero-title">Tiêu đề trang</label>
+              <input type="text" id="e-hero-title" class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="e-hero-sub">Dòng mô tả dưới tiêu đề</label>
+              <input type="text" id="e-hero-sub" class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="e-intro">Giới thiệu đội ngũ</label>
+              <textarea id="e-intro" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="e-mission">Sứ mệnh</label>
+              <textarea id="e-mission" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:1.25rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+              <h2 class="card-title" style="margin:0">Mục tiêu</h2>
+              <button type="button" id="btn-add-goal" class="btn btn-outline btn-sm">+ Thêm mục tiêu</button>
+            </div>
+            <div id="e-goals"></div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+              <h2 class="card-title" style="margin:0">Thành viên</h2>
+              <button type="button" id="btn-add-member" class="btn btn-outline btn-sm">+ Thêm thành viên</button>
+            </div>
+            <div id="h-members"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Hình ảnh</h2>
+          <p class="form-hint" style="margin-bottom:0.75rem">Bấm ảnh để chọn ảnh khác hoặc dán link. Hỗ trợ link Google Drive (file đã chia sẻ “Bất kỳ ai có đường liên kết”) hoặc ảnh tải lên thư mục <code>img/</code> của GitHub.</p>
+          <div class="check-row" id="e-gal-switch" style="margin-bottom:0.75rem"></div>
+          <div id="e-gallery"></div>
+          <button type="button" id="btn-add-photo" class="btn btn-outline btn-sm" style="margin-top:0.5rem">+ Thêm ảnh</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:0.75rem;align-items:center;margin-top:1rem">
+        <a href="ema.html" target="_blank" class="btn btn-ghost btn-sm">Xem trang Đội ngũ EMA ↗</a>
+        <button type="button" id="btn-save-ema" class="btn btn-primary">Lưu Đội ngũ EMA</button>
+      </div>
+    </section>
+
+    <!-- TAB 7: TIN TỨC, TỶ LỆ ĐỀ NGẪU NHIÊN & CÀI ĐẶT -->
     <section id="tab-news" class="admin-pane" style="display:none">
       <div class="split-grid">
         <div class="card">
@@ -457,7 +499,7 @@
 
   <footer id="app-footer" class="site-footer"></footer>
 
-  <script src="common.js?v=30"></script>
+  <script src="common.js?v=31"></script>
   <script>
     (function () {
       const sess = CowayApp.requireAuth(true);
@@ -517,7 +559,7 @@
       imgModal.addEventListener('click', function (ev) { if (ev.target === imgModal) imgModal.classList.remove('show'); });
       document.getElementById('img-url-apply').addEventListener('click', function () {
         const v = document.getElementById('img-url-input').value.trim();
-        const safe = CowayApp.safeImageUrl(v, '');
+        const safe = CowayApp.safeImageUrl(CowayApp.normalizeImageUrl(v), '');
         if (!safe) {
           CowayApp.toast('Link ảnh cần bắt đầu bằng https:// hoặc img/');
           return;
@@ -603,12 +645,15 @@
         loadAllAdmin();
       });
 
-      async function persistCurriculum(successMsg) {
-        const res = await CowayApp.saveCurriculum(cur);
+      async function persistCurriculum(successMsg, btn) {
+        const label = btn ? btn.textContent : '';
+        if (btn) btn.disabled = true;
+        const res = await CowayApp.saveCurriculum(cur, function (msg) { if (btn) btn.textContent = msg; });
+        if (btn) { btn.disabled = false; btn.textContent = label; }
         if (res && res.ok) {
           curDirty = false;
           document.getElementById('cur-dirty-note').style.display = 'none';
-          CowayApp.toast(successMsg || 'Đã lưu cấu hình.');
+          CowayApp.toast(res.warning || successMsg || 'Đã lưu cấu hình.');
           await loadAllAdmin();
           return true;
         }
@@ -623,6 +668,8 @@
         mutator(fresh.access);
         const res = await CowayApp.saveCurriculum(fresh);
         if (cur) cur.access = fresh.access;
+        if (!res || !res.ok) CowayApp.toast((res && res.message) || 'Chưa lưu được phân quyền.');
+        else if (res.warning) CowayApp.toast(res.warning);
         return res && res.ok;
       }
 
@@ -1050,13 +1097,8 @@
         renderModuleList();
       });
 
-      document.getElementById('btn-save-tracks').addEventListener('click', async function () {
-        const btn = this;
-        btn.disabled = true;
-        btn.textContent = 'Đang lưu...';
-        await persistCurriculum('Đã lưu Mảng & Lộ trình.');
-        btn.disabled = false;
-        btn.textContent = 'Lưu Mảng & Lộ trình';
+      document.getElementById('btn-save-tracks').addEventListener('click', function () {
+        persistCurriculum('Đã lưu Mảng & Lộ trình.', this);
       });
 
       window.addEventListener('beforeunload', function (ev) {
@@ -1501,30 +1543,24 @@
         const fresh = CowayApp.getCurriculum(all && all.news_refs);
         if (summary || image) fresh.lessonMeta[lessonId] = { summary: summary, image: image };
         else delete fresh.lessonMeta[lessonId];
-        await CowayApp.saveCurriculum(fresh);
+        const r = await CowayApp.saveCurriculum(fresh);
+        if (!r || !r.ok) CowayApp.toast((r && r.message) || 'Chưa lưu được mô tả/ảnh bài học.');
         if (cur) cur.lessonMeta = fresh.lessonMeta;
       }
 
-      /* ==================== TAB 5: TRANG CHỦ & ĐỘI NGŨ EMA ==================== */
+      /* ==================== TAB 5: TRANG CHỦ ==================== */
       function bindText(id, getter, setter) {
         const node = document.getElementById(id);
         node.value = getter() || '';
         node.oninput = function () { setter(node.value.replace(/[<>]/g, '')); markDirty(); };
       }
 
-      function renderHomeTab() {
-        bindText('h-hero-title', function () { return cur.home.hero_title; }, function (v) { cur.home.hero_title = v; });
-        bindText('h-hero-sub', function () { return cur.home.hero_sub; }, function (v) { cur.home.hero_sub = v; });
-        bindText('h-intro-title', function () { return cur.home.intro_title; }, function (v) { cur.home.intro_title = v; });
-        bindText('h-intro-text', function () { return cur.home.intro_text; }, function (v) { cur.home.intro_text = v; });
-        bindText('h-ema-intro', function () { return cur.ema.intro; }, function (v) { cur.ema.intro = v; });
+      const ICON_CHOICES = [['play', 'Video'], ['path', 'Lộ trình'], ['heart', 'Trái tim'], ['star', 'Ngôi sao'], ['users', 'Đội ngũ'], ['book', 'Sách'], ['check', 'Dấu tích'], ['clock', 'Đồng hồ'], ['flag', 'Lá cờ'], ['chat', 'Trò chuyện']];
 
-        const hl = document.getElementById('h-highlights');
-        clearEl(hl);
-        while (cur.home.highlights.length < 3) cur.home.highlights.push({ icon: 'star', title: '', text: '' });
-        const iconChoices = [['play', 'Video'], ['path', 'Lộ trình'], ['heart', 'Trái tim'], ['star', 'Ngôi sao'], ['users', 'Đội ngũ'], ['book', 'Sách'], ['check', 'Dấu tích'], ['clock', 'Đồng hồ']];
-        cur.home.highlights.slice(0, 3).forEach(function (h) {
-          const sel = el('select', { className: 'form-control' }, iconChoices.map(function (c) {
+      function iconCards(host, list, allowRemove) {
+        clearEl(host);
+        list.forEach(function (h, idx) {
+          const sel = el('select', { className: 'form-control' }, ICON_CHOICES.map(function (c) {
             const o = el('option', { value: c[0], text: 'Biểu tượng: ' + c[1] });
             if (h.icon === c[0]) o.selected = true;
             return o;
@@ -1534,11 +1570,50 @@
           ti.addEventListener('input', function () { h.title = CowayApp.sanitizeText(ti.value); markDirty(); });
           const tx = el('input', { type: 'text', className: 'form-control', value: h.text || '', placeholder: 'Mô tả 1 câu' });
           tx.addEventListener('input', function () { h.text = CowayApp.sanitizeText(tx.value); markDirty(); });
-          hl.appendChild(el('div', { className: 'q-card', style: 'display:grid;gap:0.45rem' }, [sel, ti, tx]));
+          host.appendChild(el('div', { className: 'q-card', style: 'display:grid;gap:0.45rem' }, [
+            sel, ti, tx,
+            allowRemove ? el('div', { style: 'text-align:right' }, [el('button', {
+              type: 'button', className: 'btn btn-danger btn-sm', text: 'Xóa',
+              onClick: function () { list.splice(idx, 1); markDirty(); iconCards(host, list, allowRemove); }
+            })]) : null
+          ]));
         });
-
-        renderMembers();
       }
+
+      function renderHomeTab() {
+        bindText('h-hero-title', function () { return cur.home.hero_title; }, function (v) { cur.home.hero_title = v; });
+        bindText('h-hero-sub', function () { return cur.home.hero_sub; }, function (v) { cur.home.hero_sub = v; });
+        bindText('h-intro-title', function () { return cur.home.intro_title; }, function (v) { cur.home.intro_title = v; });
+        bindText('h-intro-text', function () { return cur.home.intro_text; }, function (v) { cur.home.intro_text = v; });
+        while (cur.home.highlights.length < 3) cur.home.highlights.push({ icon: 'star', title: '', text: '' });
+        cur.home.highlights = cur.home.highlights.slice(0, 3);
+        iconCards(document.getElementById('h-highlights'), cur.home.highlights, false);
+        renderEmaTab();
+      }
+
+      document.getElementById('btn-save-home').addEventListener('click', function () {
+        persistCurriculum('Đã lưu Trang chủ.', this);
+      });
+
+      /* ==================== TAB 6: ĐỘI NGŨ EMA ==================== */
+      const GALS = [['gallery_training', 'Ảnh đào tạo'], ['gallery_honors', 'Ảnh vinh danh'], ['gallery_activities', 'Ảnh hoạt động']];
+      let selGal = 'gallery_training';
+
+      function renderEmaTab() {
+        bindText('e-hero-title', function () { return cur.ema.hero_title; }, function (v) { cur.ema.hero_title = v; });
+        bindText('e-hero-sub', function () { return cur.ema.hero_sub; }, function (v) { cur.ema.hero_sub = v; });
+        bindText('e-intro', function () { return cur.ema.intro; }, function (v) { cur.ema.intro = v; });
+        bindText('e-mission', function () { return cur.ema.mission; }, function (v) { cur.ema.mission = v; });
+        iconCards(document.getElementById('e-goals'), cur.ema.goals, true);
+        renderMembers();
+        renderGalleryAdmin();
+      }
+
+      document.getElementById('btn-add-goal').addEventListener('click', function () {
+        cur.ema.goals.push({ icon: 'star', title: '', text: '' });
+        markDirty();
+        iconCards(document.getElementById('e-goals'), cur.ema.goals, true);
+      });
 
       function renderMembers() {
         const host = document.getElementById('h-members');
@@ -1555,33 +1630,85 @@
             photo,
             el('div', { style: 'display:grid;gap:0.45rem' }, [
               el('div', { className: 'grid-2' }, [field('name', 'Họ tên'), field('role', 'Vai trò')]),
+              field('desc', 'Giới thiệu ngắn (không bắt buộc)'),
               el('div', { className: 'grid-2' }, [field('phone', 'SĐT / Zalo'), field('email', 'Email')]),
-              el('div', { style: 'text-align:right' }, [el('button', {
-                type: 'button', className: 'btn btn-danger btn-sm', text: 'Xóa thành viên',
-                onClick: function () { cur.ema.members.splice(idx, 1); markDirty(); renderMembers(); }
-              })])
+              el('div', { style: 'display:flex;justify-content:flex-end;gap:0.3rem' }, [
+                el('button', { type: 'button', className: 'btn btn-outline btn-sm', text: '↑', onClick: function () { moveItem(cur.ema.members, idx, -1); renderMembers(); } }),
+                el('button', { type: 'button', className: 'btn btn-outline btn-sm', text: '↓', onClick: function () { moveItem(cur.ema.members, idx, 1); renderMembers(); } }),
+                el('button', {
+                  type: 'button', className: 'btn btn-danger btn-sm', text: 'Xóa',
+                  onClick: function () { cur.ema.members.splice(idx, 1); markDirty(); renderMembers(); }
+                })
+              ])
             ])
           ]));
         });
       }
 
+      function moveItem(list, idx, dir) {
+        const j = idx + dir;
+        if (j < 0 || j >= list.length) return;
+        const tmp = list[idx];
+        list[idx] = list[j];
+        list[j] = tmp;
+        markDirty();
+      }
+
       document.getElementById('btn-add-member').addEventListener('click', function () {
-        cur.ema.members.push({ name: '', role: '', photo: '', phone: '', email: '' });
+        cur.ema.members.push({ name: '', role: '', desc: '', photo: '', phone: '', email: '' });
         markDirty();
         renderMembers();
       });
 
-      document.getElementById('btn-save-home').addEventListener('click', async function () {
-        const btn = this;
-        btn.disabled = true;
-        btn.textContent = 'Đang lưu...';
-        cur.ema.members = cur.ema.members.filter(function (m) { return m.name; });
-        await persistCurriculum('Đã lưu Trang chủ & Đội ngũ EMA.');
-        btn.disabled = false;
-        btn.textContent = 'Lưu Trang chủ & EMA';
+      function renderGalleryAdmin() {
+        const sw = document.getElementById('e-gal-switch');
+        clearEl(sw);
+        GALS.forEach(function (g) {
+          sw.appendChild(el('button', {
+            type: 'button',
+            className: 'btn btn-sm ' + (g[0] === selGal ? 'btn-primary' : 'btn-outline'),
+            text: g[1] + ' (' + (cur.ema[g[0]] || []).length + ')',
+            onClick: function () { selGal = g[0]; renderGalleryAdmin(); }
+          }));
+        });
+        const host = document.getElementById('e-gallery');
+        clearEl(host);
+        const list = cur.ema[selGal] || (cur.ema[selGal] = []);
+        if (!list.length) host.appendChild(el('p', { className: 'empty-note', text: 'Chưa có ảnh. Bấm “+ Thêm ảnh”.' }));
+        list.forEach(function (it, idx) {
+          const box = el('div', { className: 'mr-img', title: 'Bấm để đổi ảnh' });
+          imgBox(box, it.image, 'Đổi ảnh', function (src) { it.image = src; markDirty(); renderGalleryAdmin(); });
+          const cap = el('input', { type: 'text', className: 'form-control', value: it.caption || '', placeholder: 'Chú thích ảnh' });
+          cap.addEventListener('input', function () { it.caption = CowayApp.sanitizeText(cap.value); markDirty(); });
+          const date = el('input', { type: 'text', className: 'form-control', value: it.date || '', placeholder: 'Thời gian (VD: 12/2026)' });
+          date.addEventListener('input', function () { it.date = CowayApp.sanitizeText(date.value); markDirty(); });
+          host.appendChild(el('div', { className: 'gal-row' }, [
+            box,
+            el('div', { style: 'display:grid;gap:0.4rem' }, [cap, date]),
+            el('div', { style: 'display:flex;gap:0.3rem' }, [
+              el('button', { type: 'button', className: 'btn btn-outline btn-sm', text: '↑', onClick: function () { moveItem(list, idx, -1); renderGalleryAdmin(); } }),
+              el('button', { type: 'button', className: 'btn btn-outline btn-sm', text: '↓', onClick: function () { moveItem(list, idx, 1); renderGalleryAdmin(); } }),
+              el('button', { type: 'button', className: 'btn btn-danger btn-sm', text: 'Xóa', onClick: function () { list.splice(idx, 1); markDirty(); renderGalleryAdmin(); } })
+            ])
+          ]));
+        });
+      }
+
+      document.getElementById('btn-add-photo').addEventListener('click', function () {
+        openImagePicker('', function (src) {
+          (cur.ema[selGal] = cur.ema[selGal] || []).push({ image: src, caption: '', date: '' });
+          markDirty();
+          renderGalleryAdmin();
+        });
       });
 
-      /* ==================== TAB 6: TIN TỨC & CÀI ĐẶT TỶ LỆ ĐỀ ==================== */
+      document.getElementById('btn-save-ema').addEventListener('click', function () {
+        cur.ema.members = cur.ema.members.filter(function (m) { return m.name; });
+        cur.ema.goals = cur.ema.goals.filter(function (g) { return g.title; });
+        persistCurriculum('Đã lưu Đội ngũ EMA.', this);
+      });
+
+      /* ==================== TAB 7: TIN TỨC & CÀI ĐẶT TỶ LỆ ĐỀ ==================== */
       function renderNewsAdmin() {
         const host = document.getElementById('admin-news-list');
         clearEl(host);

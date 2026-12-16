@@ -10,7 +10,7 @@
   <meta name="description" content="Lộ trình đào tạo theo 3 mảng Cody • HP • Nội bộ với video tương tác và bài kiểm tra ngắn.">
   <link rel="canonical" href="https://emacoway.github.io/cowayelearning/learn.html">
   <link rel="preload" href="fonts/inter-vietnamese-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=30">
+  <link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
   <header id="app-header" class="site-header"></header>
@@ -159,7 +159,7 @@
 
   <footer id="app-footer" class="site-footer"></footer>
 
-  <script src="common.js?v=30"></script>
+  <script src="common.js?v=31"></script>
   <script>
     (function () {
       const sess = CowayApp.requireAuth(false);
@@ -267,7 +267,7 @@
         document.getElementById('pg-ring-text').textContent = prog.percent + '%';
         document.getElementById('pg-title').textContent = prog.requiredTotal
           ? 'Bạn đã hoàn thành ' + prog.requiredDone + '/' + prog.requiredTotal + ' lộ trình cần học'
-          : 'Mảng ' + track.name + ' — học theo nhịp của bạn';
+          : track.name + ' — học theo nhịp của bạn';
         const lessonPct = prog.totalLessons ? Math.round((prog.passedLessons / prog.totalLessons) * 100) : 0;
         document.getElementById('pg-bar').style.width = lessonPct + '%';
         document.getElementById('pg-sub').textContent = prog.passedLessons + '/' + prog.totalLessons + ' bài học' +
@@ -287,7 +287,7 @@
           nextHost.appendChild(el('span', { className: 'badge badge-pass', style: 'font-size:0.85rem;padding:0.4rem 0.8rem' }, [icon('check', 14), 'Hoàn thành mảng 🎉']));
         }
 
-        document.getElementById('path-title').textContent = 'Lộ trình mảng ' + track.name;
+        document.getElementById('path-title').textContent = 'Lộ trình ' + track.name;
         const grid = document.getElementById('path-grid');
         clearEl(grid);
         if (!prog.modules.length) {
@@ -348,7 +348,7 @@
         const m = st.module;
         crumbs(document.getElementById('mod-crumb'), [
           { label: 'Chương trình học', onClick: function () { go(track.id); } },
-          { label: 'Mảng ' + track.name, onClick: function () { go(track.id); } },
+          { label: track.name, onClick: function () { go(track.id); } },
           { label: m.name }
         ]);
         const imgHost = document.getElementById('mod-img');
@@ -423,7 +423,7 @@
 
       function renderRoom(track, st, lesson) {
         crumbs(document.getElementById('room-crumb'), [
-          { label: 'Mảng ' + track.name, onClick: function () { go(track.id); } },
+          { label: track.name, onClick: function () { go(track.id); } },
           { label: st.module.name, onClick: function () { go(track.id, st.module.id); } },
           { label: lesson.title }
         ]);
@@ -446,7 +446,7 @@
         const track = CowayApp.trackById(cur, route.track);
 
         if (allowed.indexOf(route.track) === -1) {
-          document.getElementById('locked-text').textContent = 'Mảng ' + track.name + ' chưa được mở cho tài khoản của bạn. Nếu bạn cần học mảng này, đội ngũ EMA sẽ hỗ trợ ngay.';
+          document.getElementById('locked-text').textContent = track.name + ' chưa được mở cho tài khoản của bạn. Nếu bạn cần học mảng này, đội ngũ EMA sẽ hỗ trợ ngay.';
           showView('view-locked');
           return;
         }
@@ -478,14 +478,8 @@
         renderPath(track);
       }
 
-      async function loadWorkspace(force) {
-        try {
-          const res = await CowayApp.loadAppData(force);
-          if (!res || !res.ok) {
-            CowayApp.toast((res && res.message) || 'Chưa tải được dữ liệu, bạn thử tải lại trang nhé.');
-            return;
-          }
-          appData = res;
+      function applyData(res) {
+        appData = res;
           appData.lessons = (res.lessons || []).slice().sort(function (a, b) { return Number(a.order_num || 0) - Number(b.order_num || 0); });
           cur = CowayApp.getCurriculum(res.news_refs);
           allowed = CowayApp.userTracks(res.user || sess.user, cur);
@@ -494,6 +488,16 @@
             if (fresh) currentLesson = fresh;
           }
           render();
+      }
+
+      async function loadWorkspace(force) {
+        try {
+          const res = await CowayApp.loadAppData(force);
+          if (!res || !res.ok) {
+            CowayApp.toast((res && res.message) || 'Chưa tải được dữ liệu, bạn thử tải lại trang nhé.');
+            return;
+          }
+          applyData(res);
         } catch (err) {
           CowayApp.toast('Kết nối đang chậm, bạn thử tải lại trang nhé.');
         }
@@ -651,7 +655,7 @@
         document.getElementById('quiz-result-box').style.display = 'none';
         document.getElementById('checkpoint-overlay').classList.remove('show');
 
-        document.getElementById('room-cat').textContent = 'Mảng ' + track.name + ' • ' + mod.name;
+        document.getElementById('room-cat').textContent = track.name + ' • ' + mod.name;
         document.getElementById('room-title').textContent = lesson.title;
 
         const serverProg = getLessonProgress(lesson.lesson_id);
@@ -1171,6 +1175,9 @@
         return prog.modules.find(function (s) { return s.module.id === route.mod; }) || null;
       }
 
+      // Hiện ngay bằng dữ liệu gần nhất trên máy, rồi cập nhật từ máy chủ
+      const cachedData = CowayApp.getCachedAppData();
+      if (cachedData) applyData(cachedData);
       loadWorkspace(false);
     })();
   </script>

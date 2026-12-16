@@ -9,7 +9,7 @@
   <title>Tin Tức & Tham Khảo — Coway Vina E-Learning</title>
   <meta name="description" content="Cập nhật bản tin mới nhất từ Coway Vina và truy cập kho nội dung tham khảo Coway Vina Hub.">
   <link rel="canonical" href="https://emacoway.github.io/cowayelearning/info.html">
-  <link rel="stylesheet" href="style.css?v=30">
+  <link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
   <header id="app-header" class="site-header"></header>
@@ -94,7 +94,7 @@
 
   <footer id="app-footer" class="site-footer"></footer>
 
-  <script src="common.js?v=30"></script>
+  <script src="common.js?v=31"></script>
   <script>
     (function () {
       const sess = CowayApp.requireAuth(false);
@@ -122,8 +122,7 @@
         modal.classList.add('show');
       }
 
-      CowayApp.loadAppData(false).then(function (res) {
-        if (!res || !res.ok) return;
+      function renderInfo(res) {
         const items = CowayApp.publicNewsRefs(res.news_refs);
         const newsList = items.filter(function (i) { return i.type !== 'ref'; });
         const refList = items.filter(function (i) { return i.type === 'ref'; });
@@ -155,9 +154,9 @@
 
         // Mở thẳng bài viết khi đi từ trang chủ (info.html#ID)
         const wanted = decodeURIComponent(String(location.hash || '').slice(1));
-        if (wanted) {
+        if (wanted && !openedFromHash) {
           const hit = newsList.find(function (n) { return String(n.item_id) === wanted; });
-          if (hit) openNewsDetail(hit);
+          if (hit) { openNewsDetail(hit); openedFromHash = true; }
         }
 
         const refsHost = document.getElementById('refs-list');
@@ -181,6 +180,13 @@
             ]));
           });
         }
+      }
+
+      let openedFromHash = false;
+      const cachedInfo = CowayApp.getCachedAppData();
+      if (cachedInfo) renderInfo(cachedInfo);
+      CowayApp.loadAppData(false).then(function (res) {
+        if (res && res.ok) renderInfo(res);
       });
     })();
   </script>

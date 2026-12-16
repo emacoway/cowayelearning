@@ -73,7 +73,8 @@
     'img/m-commission.svg', 'img/m-softskill.svg', 'img/m-cody-role.svg', 'img/m-homecare.svg',
     'img/m-tools.svg', 'img/m-airtech.svg', 'img/m-safety.svg', 'img/m-culture.svg',
     'img/m-docs.svg', 'img/m-laptop.svg', 'img/lesson-default.svg', 'img/news.svg',
-    'img/ema.svg', 'img/hub.svg'
+    'img/ema.svg', 'img/hub.svg', 'img/g-training-1.svg', 'img/g-training-2.svg',
+    'img/g-honor-1.svg', 'img/g-honor-2.svg', 'img/g-activity-1.svg', 'img/g-activity-2.svg', 'img/avatar.svg'
   ];
 
   const TONES = ['cream', 'sky', 'mint', 'peach', 'lilac', 'rose', 'ice'];
@@ -94,9 +95,30 @@
       ]
     },
     ema: {
-      intro: 'Đội ngũ EMA xây dựng nội dung, đồng hành và hỗ trợ bạn trong suốt quá trình học.',
+      hero_title: 'Đội ngũ EMA',
+      hero_sub: 'Những người xây dựng nội dung và đồng hành cùng bạn trên hành trình học tập tại Coway Vina.',
+      intro: 'EMA là đội ngũ phụ trách đào tạo tại Coway Vina. Chúng mình xây dựng bài học, tổ chức lớp đào tạo và hỗ trợ mỗi thành viên phát triển mỗi ngày.',
+      mission: 'Giúp mỗi thành viên Coway Vina tự tin với sản phẩm, dịch vụ và kỹ năng — để mang sức khỏe đến từng gia đình Việt.',
+      goals: [
+        { icon: 'book', title: 'Chuẩn hóa kiến thức', text: 'Nội dung đào tạo thống nhất, cập nhật và dễ hiểu.' },
+        { icon: 'users', title: 'Đồng hành mỗi ngày', text: 'Luôn sẵn sàng giải đáp và hỗ trợ khi bạn cần.' },
+        { icon: 'star', title: 'Ghi nhận & vinh danh', text: 'Tôn vinh những cá nhân học tốt, làm tốt.' },
+        { icon: 'heart', title: 'Lan tỏa văn hóa Coway', text: 'Gắn kết đội ngũ bằng sự tận tâm và tử tế.' }
+      ],
       members: [
-        { name: 'Nguyễn Đức Lương', role: 'Quản trị hệ thống & Đào tạo', photo: '', phone: '0966545091', email: 'edu_infor@cowayvina.com.vn' }
+        { name: 'Nguyễn Đức Lương', role: 'Quản trị hệ thống & Đào tạo', desc: '', photo: '', phone: '0966545091', email: 'edu_infor@cowayvina.com.vn' }
+      ],
+      gallery_training: [
+        { image: 'img/g-training-1.svg', caption: 'Lớp đào tạo sản phẩm (ảnh minh họa)', date: '' },
+        { image: 'img/g-training-2.svg', caption: 'Workshop kỹ năng tư vấn (ảnh minh họa)', date: '' }
+      ],
+      gallery_honors: [
+        { image: 'img/g-honor-1.svg', caption: 'Vinh danh học viên xuất sắc (ảnh minh họa)', date: '' },
+        { image: 'img/g-honor-2.svg', caption: 'Trao chứng nhận hoàn thành (ảnh minh họa)', date: '' }
+      ],
+      gallery_activities: [
+        { image: 'img/g-activity-1.svg', caption: 'Team building EMA (ảnh minh họa)', date: '' },
+        { image: 'img/g-activity-2.svg', caption: 'Mừng sinh nhật đội ngũ (ảnh minh họa)', date: '' }
       ]
     },
     tracks: [
@@ -135,7 +157,6 @@
 
   const SYS_CONFIG_TYPE = 'sys_config';
   const SYS_CONFIG_TITLE = 'curriculum';
-  const SYS_CONFIG_ID = 'SYS_CURRICULUM';
 
   function isDemoMode() {
     return !CONFIG.GAS_API_URL || CONFIG.GAS_API_URL.indexOf('https://script.google.com/') !== 0;
@@ -179,17 +200,25 @@
       .trim();
   }
 
+  // Đổi link chia sẻ Google Drive thành link ảnh hiển thị được
+  function normalizeImageUrl(url) {
+    const s = String(url || '').trim();
+    const m = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)([a-zA-Z0-9_-]{20,})/);
+    if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1600';
+    return s;
+  }
+
   // Chỉ cho phép ảnh nội bộ (img/...) hoặc link https:// — chặn data:/javascript:
   function safeImageUrl(url, fallback) {
-    const s = String(url || '').trim();
+    const s = normalizeImageUrl(url);
     if (/^https:\/\/[^\s"'<>]+$/i.test(s)) return s;
     if (/^(\.\/)?img\/[a-z0-9_\-./]+\.(svg|png|jpe?g|webp|gif)$/i.test(s)) return s;
-    return fallback || 'img/lesson-default.svg';
+    return fallback === undefined ? 'img/lesson-default.svg' : fallback;
   }
 
   function imgEl(url, alt, className, fallback) {
     const fb = fallback || 'img/lesson-default.svg';
-    const node = el('img', { src: safeImageUrl(url, fb), alt: alt || '', className: className || '', loading: 'lazy', decoding: 'async' });
+    const node = el('img', { src: safeImageUrl(url, fb), alt: alt || '', className: className || '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
     node.addEventListener('error', function onErr() {
       node.removeEventListener('error', onErr);
       node.src = fb;
@@ -344,6 +373,9 @@
     localStorage.removeItem('cw_elearning_session');
     sessionStorage.removeItem('cw_show_pw_prompt');
     sessionStorage.removeItem('cw_app_cache');
+    Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf('cw_last_app_') === 0) localStorage.removeItem(k);
+    });
   }
 
   function requireAuth(adminOnly) {
@@ -396,7 +428,52 @@
       .replace(/&amp;/g, '&');
   }
 
-  function parseConfigItem(item) {
+  /*
+   * CÁCH LƯU CẤU HÌNH (v3.1):
+   * - Cấu hình được nén Base64 và chia thành nhiều mảnh nhỏ, mỗi mảnh là 1 mục "Tài liệu tham khảo"
+   *   (type = ref) với nội dung bắt đầu bằng "CWCFG1|". Máy chủ không cần hỗ trợ loại mục mới.
+   * - Nhận diện theo nội dung (không phụ thuộc type), nên dù máy chủ đổi type vẫn đọc được.
+   * - Vẫn đọc được bản lưu kiểu cũ (type = sys_config / title = curriculum) để tương thích.
+   */
+  const CFG_PREFIX = 'CWCFG1|';
+
+  function utf8ToB64url(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function b64urlToUtf8(b64) {
+    let s = String(b64 || '').replace(/[^A-Za-z0-9\-_]/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  // Mảnh cấu hình: CWCFG1|<saved_at>|<thứ tự>|<tổng số mảnh>|<độ dài>|<dữ liệu>
+  function parseChunk(item) {
+    const raw = String((item && item.content_or_url) || '').trim();
+    if (raw.indexOf(CFG_PREFIX) !== 0) return null;
+    const parts = raw.split('|');
+    if (parts.length < 6) return { item: item, broken: true };
+    const data = parts.slice(5).join('|');
+    return {
+      item: item,
+      savedAt: parts[1],
+      idx: Number(parts[2]),
+      total: Number(parts[3]),
+      len: Number(parts[4]),
+      data: data,
+      intact: data.length === Number(parts[4])
+    };
+  }
+
+  function parseLegacyItem(item) {
     const raw = String((item && item.content_or_url) || '').trim();
     if (!raw) return null;
     try { return JSON.parse(raw); } catch (e) {}
@@ -404,19 +481,62 @@
     return null;
   }
 
-  function isSysConfigItem(item) {
-    return item && String(item.type || '').toLowerCase() === SYS_CONFIG_TYPE;
+  function isLegacyConfig(item) {
+    if (!item) return false;
+    if (String(item.type || '').toLowerCase() === SYS_CONFIG_TYPE) return true;
+    const t = String(item.title || '').trim().toLowerCase();
+    const c = String(item.content_or_url || '').trim();
+    return t === SYS_CONFIG_TITLE && (c.charAt(0) === '{' || c.indexOf('&') === 0);
   }
 
-  // Bỏ các mục cấu hình hệ thống khỏi danh sách tin tức hiển thị
+  function isSysConfigItem(item) {
+    if (!item) return false;
+    if (String(item.content_or_url || '').trim().indexOf(CFG_PREFIX) === 0) return true;
+    return isLegacyConfig(item);
+  }
+
+  // Bỏ các mục cấu hình hệ thống khỏi danh sách tin tức / tham khảo hiển thị
   function publicNewsRefs(items) {
     return (items || []).filter(function (i) { return !isSysConfigItem(i); });
   }
 
   function findConfigItems(items) {
-    return (items || []).filter(function (i) {
-      return isSysConfigItem(i) && String(i.title || '').toLowerCase() === SYS_CONFIG_TITLE;
+    return (items || []).filter(isSysConfigItem);
+  }
+
+  // Đọc cấu hình mới nhất còn nguyên vẹn
+  function readConfig(newsRefs) {
+    const groups = {};
+    let best = null;
+    let bestTime = '';
+    (newsRefs || []).forEach(function (it) {
+      const ch = parseChunk(it);
+      if (ch && !ch.broken) {
+        (groups[ch.savedAt] = groups[ch.savedAt] || []).push(ch);
+        return;
+      }
+      if (isLegacyConfig(it)) {
+        const parsed = parseLegacyItem(it);
+        if (parsed) {
+          const t = String(parsed.saved_at || '0');
+          if (!best || t >= bestTime) { best = parsed; bestTime = t; }
+        }
+      }
     });
+    Object.keys(groups).forEach(function (savedAt) {
+      const list = groups[savedAt];
+      const total = list[0].total;
+      const byIdx = {};
+      list.forEach(function (c) { if (c.intact) byIdx[c.idx] = c; });
+      for (let i = 0; i < total; i++) if (!byIdx[i]) return;
+      try {
+        let b64 = '';
+        for (let i = 0; i < total; i++) b64 += byIdx[i].data;
+        const parsed = JSON.parse(b64urlToUtf8(b64));
+        if (!best || savedAt >= bestTime) { best = parsed; bestTime = savedAt; }
+      } catch (e) {}
+    });
+    return { config: best, savedAt: best ? bestTime : '' };
   }
 
   function normalizeCurriculum(parsed) {
@@ -426,7 +546,9 @@
     out.home = Object.assign(deepCopy(DEFAULT_CURRICULUM.home), parsed.home || {});
     if (!Array.isArray(out.home.highlights) || !out.home.highlights.length) out.home.highlights = deepCopy(DEFAULT_CURRICULUM.home.highlights);
     out.ema = Object.assign(deepCopy(DEFAULT_CURRICULUM.ema), parsed.ema || {});
-    if (!Array.isArray(out.ema.members)) out.ema.members = [];
+    ['members', 'goals', 'gallery_training', 'gallery_honors', 'gallery_activities'].forEach(function (k) {
+      if (!Array.isArray(out.ema[k])) out.ema[k] = deepCopy(DEFAULT_CURRICULUM.ema[k] || []);
+    });
     if (!Array.isArray(out.tracks) || !out.tracks.length) out.tracks = deepCopy(DEFAULT_CURRICULUM.tracks);
     if (!Array.isArray(out.modules)) out.modules = deepCopy(DEFAULT_CURRICULUM.modules);
     if (!out.lessonMeta || typeof out.lessonMeta !== 'object') out.lessonMeta = {};
@@ -437,21 +559,9 @@
     return out;
   }
 
-  // Lấy cấu hình mới nhất (theo saved_at) từ danh sách tin tức & tham khảo
+  // Lấy cấu hình mới nhất từ danh sách tin tức & tham khảo
   function getCurriculum(newsRefs) {
-    const items = findConfigItems(newsRefs);
-    let best = null;
-    let bestTime = '';
-    items.forEach(function (it) {
-      const parsed = parseConfigItem(it);
-      if (!parsed) return;
-      const t = String(parsed.saved_at || '');
-      if (!best || t >= bestTime) {
-        best = parsed;
-        bestTime = t;
-      }
-    });
-    return normalizeCurriculum(best);
+    return normalizeCurriculum(readConfig(newsRefs).config);
   }
 
   function splitTrackList(raw) {
@@ -494,53 +604,84 @@
     };
   }
 
-  // Lưu cấu hình (yêu cầu tài khoản admin). Dùng action có sẵn admin_save_news_ref.
-  async function saveCurriculum(cur) {
+  // Lưu cấu hình (tài khoản admin) bằng action có sẵn admin_save_news_ref — không cần sửa Apps Script.
+  async function saveCurriculum(cur, onStep) {
+    const step = typeof onStep === 'function' ? onStep : function () {};
     const payload = deepCopy(cur);
     payload.saved_at = new Date().toISOString();
-    const json = JSON.stringify(payload).replace(/[<>]/g, '');
-    if (json.length > 45000) {
-      return { ok: false, message: 'Cấu hình quá lớn (vượt giới hạn ô Google Sheets). Hãy rút gọn mô tả.' };
-    }
-    const res = await apiCall('admin_save_news_ref', {
-      item: {
-        item_id: SYS_CONFIG_ID,
-        type: SYS_CONFIG_TYPE,
-        tag: 'Hệ thống',
-        title: SYS_CONFIG_TITLE,
-        summary: 'Cấu hình Mảng & Lộ trình — vui lòng không xóa',
-        content_or_url: json,
-        published_date: new Date().toISOString().slice(0, 10),
-        status: 'active'
-      }
-    });
-    if (!res || !res.ok) return res || { ok: false };
+    const b64 = utf8ToB64url(JSON.stringify(payload));
+    const today = new Date().toISOString().slice(0, 10);
 
-    // Dọn bản cấu hình cũ (phòng trường hợp máy chủ tạo dòng mới thay vì cập nhật)
-    try {
-      const all = await apiCall('admin_get_all', {});
-      const items = findConfigItems(all && all.news_refs);
-      if (!items.length) {
-        return { ok: false, message: 'Máy chủ chưa giữ lại mục cấu hình (type = sys_config). Xem mục "Lưu ý máy chủ" trong HUONG-DAN.md.' };
-      }
-      if (items.length > 1) {
-        let keep = null;
-        let keepTime = '';
-        items.forEach(function (it) {
-          const p = parseConfigItem(it);
-          const t = p ? String(p.saved_at || '') : '';
-          if (!keep || t >= keepTime) { keep = it; keepTime = t; }
-        });
-        for (let i = 0; i < items.length; i++) {
-          if (items[i] !== keep && items[i].item_id !== keep.item_id) {
-            await apiCall('admin_delete_news_ref', { item_id: items[i].item_id });
+    // Thử mảnh lớn trước; nếu máy chủ cắt bớt nội dung thì tự chia nhỏ hơn
+    let sizes = [4000, 1500, 600];
+    const known = Number(localStorage.getItem('cw_cfg_chunk') || 0);
+    if (known && sizes.indexOf(known) > 0) sizes = sizes.slice(sizes.indexOf(known));
+    let lastProblem = '';
+    for (let s = 0; s < sizes.length; s++) {
+      const size = sizes[s];
+      const pieces = [];
+      for (let i = 0; i < b64.length; i += size) pieces.push(b64.slice(i, i + size));
+      const savedAt = payload.saved_at + (s ? '#' + s : '');
+
+      for (let i = 0; i < pieces.length; i++) {
+        step('Đang lưu ' + (i + 1) + '/' + pieces.length + '...');
+        const res = await apiCall('admin_save_news_ref', {
+          item: {
+            item_id: '',
+            type: 'ref',
+            tag: 'Hệ thống',
+            title: 'Cấu hình hệ thống ' + (i + 1) + '/' + pieces.length + ' — không xóa',
+            summary: 'Dữ liệu cấu hình Mảng, Lộ trình, Trang chủ, Đội ngũ EMA',
+            content_or_url: CFG_PREFIX + savedAt + '|' + i + '|' + pieces.length + '|' + pieces[i].length + '|' + pieces[i],
+            published_date: today,
+            status: 'active'
           }
-        }
+        });
+        if (!res || !res.ok) return { ok: false, message: (res && res.message) || 'Máy chủ từ chối lưu cấu hình.' };
       }
-    } catch (e) {}
-    sessionStorage.removeItem('cw_app_cache');
-    return res;
+
+      step('Đang kiểm tra...');
+      const after = await apiCall('admin_get_all', {});
+      const info = readConfig(after && after.news_refs);
+      const mine = findConfigItems(after && after.news_refs).map(parseChunk).filter(function (c) { return c && c.savedAt === savedAt; });
+
+      if (info.savedAt === savedAt) {
+        try { localStorage.setItem('cw_cfg_chunk', String(size)); } catch (e) {}
+        // Dọn các bản cấu hình cũ
+        step('Đang dọn bản cũ...');
+        const keepIds = mine.map(function (c) { return String(c.item.item_id); });
+        const toDelete = findConfigItems(after.news_refs).filter(function (it) {
+          return keepIds.indexOf(String(it.item_id)) === -1 && it.item_id !== undefined && it.item_id !== '';
+        });
+        for (let k = 0; k < toDelete.length; k++) {
+          try { await apiCall('admin_delete_news_ref', { item_id: toDelete[k].item_id }); } catch (e) {}
+        }
+        sessionStorage.removeItem('cw_app_cache');
+
+        // Kiểm tra học viên có nhận được cấu hình không
+        let warning = '';
+        try {
+          const app = await apiCall('get_app_data', {});
+          if (readConfig(app && app.news_refs).savedAt !== savedAt) {
+            warning = 'Đã lưu, nhưng trang học viên chưa nhận được cấu hình (máy chủ lọc mục Tham khảo trong get_app_data).';
+          }
+        } catch (e) {}
+        return { ok: true, warning: warning };
+      }
+
+      // Thất bại: xóa các mảnh vừa tạo rồi thử lại với mảnh nhỏ hơn
+      for (let k = 0; k < mine.length; k++) {
+        try { await apiCall('admin_delete_news_ref', { item_id: mine[k].item.item_id }); } catch (e) {}
+      }
+      if (!mine.length) {
+        lastProblem = 'Máy chủ báo lưu thành công nhưng không thấy mục cấu hình khi tải lại.';
+        break;
+      }
+      lastProblem = 'Máy chủ cắt bớt hoặc thay đổi nội dung khi lưu.';
+    }
+    return { ok: false, message: lastProblem + ' Hãy gửi file Apps Script (Code.gs) cho người hỗ trợ kỹ thuật.' };
   }
+
 
   /* ==================== TÍNH TIẾN ĐỘ THEO MẢNG / LỘ TRÌNH ==================== */
   function isPass(p) {
@@ -833,6 +974,21 @@
     return data;
   }
 
+  function lastAppKey() {
+    const sess = getSession();
+    return 'cw_last_app_' + (sess && sess.user ? String(sess.user.hp_code).toUpperCase() : 'GUEST');
+  }
+
+  // Bản dữ liệu gần nhất trên máy (để trang hiện ra ngay, sau đó tự cập nhật)
+  function getCachedAppData() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(lastAppKey()) || 'null');
+      return cached && cached.ok ? cached : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   // Dữ liệu học tập dùng chung (có bộ nhớ đệm ngắn trong phiên để chuyển trang nhanh)
   async function loadAppData(force) {
     const CACHE_KEY = 'cw_app_cache';
@@ -845,6 +1001,7 @@
     const res = await apiCall('get_app_data', {});
     if (res && res.ok) {
       try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), data: res })); } catch (e) {}
+      try { localStorage.setItem(lastAppKey(), JSON.stringify(res)); } catch (e) {}
     }
     return res;
   }
@@ -1041,7 +1198,7 @@
     const navItems = [];
     if (sess && sess.user) {
       navItems.push({ id: 'home', label: 'Giới thiệu chung', short: 'Trang chủ', icon: 'home', href: 'home.html' });
-      navItems.push({ id: 'ema', label: 'Đội ngũ EMA', short: 'EMA', icon: 'users', href: 'home.html#ema' });
+      navItems.push({ id: 'ema', label: 'Đội ngũ EMA', short: 'EMA', icon: 'users', href: 'ema.html' });
       navItems.push({ id: 'learn', label: 'Chương trình học', short: 'Học tập', icon: 'book', href: 'learn.html' });
       navItems.push({ id: 'info', label: 'Tin tức & Tham khảo', short: 'Tin tức', icon: 'news', href: 'info.html' });
       if (sess.user.role === 'admin') {
@@ -1224,6 +1381,8 @@
     bindFormSubmitValidation: bindFormSubmitValidation,
     apiCall: apiCall,
     loadAppData: loadAppData,
+    getCachedAppData: getCachedAppData,
+    normalizeImageUrl: normalizeImageUrl,
     invalidateAppData: invalidateAppData,
     mountShell: mountShell,
     setActiveNav: setActiveNav,

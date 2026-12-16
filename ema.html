@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.youtube.com https://*.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; frame-src https://*.youtube.com https://*.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self';">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Đội ngũ EMA — Coway Vina E-Learning</title>
+  <link rel="canonical" href="https://emacoway.github.io/cowayelearning/ema.html">
+  <link rel="preload" href="fonts/inter-vietnamese-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=31">
+</head>
+<body>
+  <header id="app-header" class="site-header"></header>
+
+  <main class="main-full">
+    <!-- HERO -->
+    <section class="hero ema-hero" aria-labelledby="ema-title">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">Coway Vina • Đào tạo</span>
+          <h1 class="hero-title" id="ema-title">Đội ngũ EMA</h1>
+          <p class="hero-sub" id="ema-sub">Những người xây dựng nội dung và đồng hành cùng bạn trên hành trình học tập tại Coway Vina.</p>
+          <div class="hero-actions">
+            <a href="#team" class="btn btn-primary btn-pill">Gặp gỡ đội ngũ</a>
+            <a href="#gallery" class="btn btn-ghost">Xem hình ảnh</a>
+          </div>
+        </div>
+        <div class="hero-art"><img src="img/ema.svg" alt="Đội ngũ EMA" width="640" height="400" style="border-radius:24px"></div>
+      </div>
+    </section>
+
+    <!-- VỀ CHÚNG MÌNH -->
+    <section class="section" id="about">
+      <div class="container">
+        <div id="about-head"></div>
+        <div class="ema-about">
+          <div>
+            <p class="lead" id="ema-intro">EMA là đội ngũ phụ trách đào tạo tại Coway Vina.</p>
+            <div class="mission-box">
+              <span class="ico" id="mission-ico"></span>
+              <div>
+                <strong>Sứ mệnh</strong>
+                <p id="ema-mission">Giúp mỗi thành viên Coway Vina tự tin với sản phẩm, dịch vụ và kỹ năng.</p>
+              </div>
+            </div>
+          </div>
+          <div class="stat-row" id="ema-stats"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MỤC TIÊU -->
+    <section class="section section-alt" id="goals">
+      <div class="container">
+        <div id="goals-head"></div>
+        <div class="intro-grid four" id="ema-goals"></div>
+      </div>
+    </section>
+
+    <!-- THÀNH VIÊN -->
+    <section class="section" id="team">
+      <div class="container">
+        <div id="team-head"></div>
+        <div class="team-grid" id="ema-team"></div>
+      </div>
+    </section>
+
+    <!-- HÌNH ẢNH -->
+    <section class="section section-alt" id="gallery">
+      <div class="container">
+        <div id="gallery-head"></div>
+        <div class="gallery-tabs" id="gallery-tabs" role="tablist"></div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:2.5rem">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h3>Bạn cần hỗ trợ trong quá trình học?</h3>
+            <p class="text-muted">Nhắn cho đội ngũ EMA — chúng mình luôn sẵn sàng.</p>
+          </div>
+          <a id="ema-zalo" class="btn btn-primary btn-pill" target="_blank" rel="noopener noreferrer" href="#">Nhắn Zalo cho EMA</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- XEM ẢNH LỚN -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh">
+    <button type="button" class="lb-btn lb-close" id="lb-close" aria-label="Đóng">✕</button>
+    <button type="button" class="lb-btn lb-prev" id="lb-prev" aria-label="Ảnh trước">‹</button>
+    <img id="lb-img" alt="">
+    <p id="lb-cap"></p>
+    <button type="button" class="lb-btn lb-next" id="lb-next" aria-label="Ảnh sau">›</button>
+  </div>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script src="common.js?v=31"></script>
+  <script>
+    (function () {
+      const sess = CowayApp.requireAuth(false);
+      if (!sess) return;
+      CowayApp.mountShell('ema');
+
+      const el = CowayApp.el;
+      const clearEl = CowayApp.clearEl;
+      const icon = CowayApp.icon;
+
+      document.getElementById('mission-ico').appendChild(icon('flag', 22));
+      document.getElementById('ema-zalo').setAttribute('href', CowayApp.CONFIG.ZALO_URL);
+      document.getElementById('about-head').appendChild(CowayApp.sectionTitle('Về chúng mình'));
+      document.getElementById('goals-head').appendChild(CowayApp.sectionTitle('Mục tiêu'));
+      document.getElementById('team-head').appendChild(CowayApp.sectionTitle('Thành viên', 'Những gương mặt đồng hành cùng bạn'));
+      document.getElementById('gallery-head').appendChild(CowayApp.sectionTitle('Hình ảnh', 'Đào tạo • Vinh danh • Hoạt động'));
+
+      const GALLERIES = [
+        { key: 'gallery_training', label: 'Đào tạo' },
+        { key: 'gallery_honors', label: 'Vinh danh' },
+        { key: 'gallery_activities', label: 'Hoạt động' }
+      ];
+      let activeGallery = 'gallery_training';
+      let ema = null;
+      let lbList = [];
+      let lbIndex = 0;
+
+      function render(data) {
+        const cur = CowayApp.getCurriculum(data.news_refs);
+        ema = cur.ema;
+        document.getElementById('ema-title').textContent = ema.hero_title || 'Đội ngũ EMA';
+        document.getElementById('ema-sub').textContent = ema.hero_sub || '';
+        document.getElementById('ema-intro').textContent = ema.intro || '';
+        document.getElementById('ema-mission').textContent = ema.mission || '';
+
+        // Con số tự tính từ dữ liệu thật
+        const statHost = document.getElementById('ema-stats');
+        clearEl(statHost);
+        const lessonCount = (data.lessons || []).filter(function (l) {
+          return CowayApp.moduleById(cur, l.category_id);
+        }).length;
+        [
+          { v: cur.tracks.length, l: 'Mảng đào tạo' },
+          { v: cur.modules.length, l: 'Lộ trình học' },
+          { v: data.lessons ? lessonCount : '—', l: 'Bài học video' },
+          { v: (ema.members || []).length, l: 'Thành viên EMA' }
+        ].forEach(function (st) {
+          statHost.appendChild(el('div', { className: 'stat-card' }, [
+            el('div', { className: 'sv', text: String(st.v) }),
+            el('div', { className: 'sl', text: st.l })
+          ]));
+        });
+
+        const goals = document.getElementById('ema-goals');
+        clearEl(goals);
+        (ema.goals || []).forEach(function (g) {
+          goals.appendChild(el('div', { className: 'intro-card' }, [
+            el('div', { className: 'ic-icon' }, [icon(g.icon || 'star', 26)]),
+            el('h3', { text: g.title }),
+            el('p', { text: g.text })
+          ]));
+        });
+        document.getElementById('goals').style.display = (ema.goals || []).length ? '' : 'none';
+
+        const team = document.getElementById('ema-team');
+        clearEl(team);
+        (ema.members || []).forEach(function (m) {
+          const links = [];
+          if (m.phone) links.push(el('a', { href: 'https://zalo.me/' + String(m.phone).replace(/\D/g, ''), target: '_blank', rel: 'noopener noreferrer' }, [icon('chat', 13), 'Zalo']));
+          if (m.email) links.push(el('a', { href: 'mailto:' + m.email }, [icon('mail', 13), 'Email']));
+          team.appendChild(el('div', { className: 'team-card' }, [
+            CowayApp.imgEl(m.photo || 'img/avatar.svg', m.name, '', 'img/avatar.svg'),
+            el('h3', { text: m.name }),
+            el('div', { className: 'm-role', text: m.role || '' }),
+            m.desc ? el('div', { className: 'm-desc', text: m.desc }) : null,
+            links.length ? el('div', { className: 'member-links' }, links) : null
+          ]));
+        });
+
+        renderGallery();
+      }
+
+      function renderGallery() {
+        const tabs = document.getElementById('gallery-tabs');
+        clearEl(tabs);
+        GALLERIES.forEach(function (g) {
+          const n = (ema[g.key] || []).length;
+          tabs.appendChild(el('button', {
+            type: 'button',
+            role: 'tab',
+            'aria-selected': activeGallery === g.key ? 'true' : 'false',
+            className: 'gallery-tab' + (activeGallery === g.key ? ' active' : ''),
+            onClick: function () { activeGallery = g.key; renderGallery(); }
+          }, [g.label, el('span', { className: 'count', text: String(n) })]));
+        });
+
+        const grid = document.getElementById('gallery-grid');
+        clearEl(grid);
+        const list = (ema[activeGallery] || []).filter(function (it) { return it && it.image; });
+        if (!list.length) {
+          grid.appendChild(el('p', { className: 'empty-note', style: 'grid-column:1/-1', text: 'Hình ảnh đang được cập nhật — hẹn bạn sớm nhé!' }));
+          return;
+        }
+        list.forEach(function (it, i) {
+          grid.appendChild(el('figure', {
+            className: 'gallery-item',
+            tabindex: '0',
+            role: 'button',
+            'aria-label': it.caption || 'Xem ảnh',
+            onClick: function () { openLightbox(list, i); },
+            onKeydown: function (ev) { if (ev.key === 'Enter') openLightbox(list, i); }
+          }, [
+            CowayApp.imgEl(it.image, it.caption || ''),
+            (it.caption || it.date) ? el('figcaption', {}, [it.caption || '', it.date ? el('small', { text: it.date }) : null]) : null
+          ]));
+        });
+      }
+
+      /* ==================== XEM ẢNH LỚN ==================== */
+      const lb = document.getElementById('lightbox');
+      function showLb() {
+        const it = lbList[lbIndex];
+        if (!it) return;
+        document.getElementById('lb-img').src = CowayApp.safeImageUrl(it.image);
+        document.getElementById('lb-img').alt = it.caption || '';
+        document.getElementById('lb-cap').textContent = [it.caption, it.date].filter(Boolean).join(' • ');
+        document.getElementById('lb-prev').style.display = lbList.length > 1 ? '' : 'none';
+        document.getElementById('lb-next').style.display = lbList.length > 1 ? '' : 'none';
+      }
+      function openLightbox(list, i) {
+        lbList = list;
+        lbIndex = i;
+        showLb();
+        lb.classList.add('show');
+      }
+      function step(d) {
+        lbIndex = (lbIndex + d + lbList.length) % lbList.length;
+        showLb();
+      }
+      document.getElementById('lb-close').addEventListener('click', function () { lb.classList.remove('show'); });
+      document.getElementById('lb-prev').addEventListener('click', function () { step(-1); });
+      document.getElementById('lb-next').addEventListener('click', function () { step(1); });
+      lb.addEventListener('click', function (ev) { if (ev.target === lb) lb.classList.remove('show'); });
+      document.addEventListener('keydown', function (ev) {
+        if (!lb.classList.contains('show')) return;
+        if (ev.key === 'Escape') lb.classList.remove('show');
+        if (ev.key === 'ArrowLeft') step(-1);
+        if (ev.key === 'ArrowRight') step(1);
+      });
+
+      // Hiện ngay bằng dữ liệu gần nhất trên máy, sau đó cập nhật từ máy chủ
+      render(CowayApp.getCachedAppData() || { news_refs: [], lessons: null });
+      CowayApp.loadAppData(false).then(function (res) {
+        if (res && res.ok) render(res);
+      }).catch(function () {});
+    })();
+  </script>
+</body>
+</html>

@@ -9,31 +9,15 @@
   <title>Giới thiệu chung — Coway Vina E-Learning</title>
   <link rel="canonical" href="https://emacoway.github.io/cowayelearning/home.html">
   <link rel="preload" href="fonts/inter-vietnamese-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=31">
+  <link rel="stylesheet" href="style.css?v=32">
 </head>
 <body>
   <header id="app-header" class="site-header"></header>
 
   <main class="main-full">
-    <!-- HERO -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-grid">
-        <div>
-          <span class="eyebrow" id="hero-hello">Xin chào 👋</span>
-          <h1 class="hero-title" id="hero-title">Học nhẹ nhàng,
-tiến bộ mỗi ngày</h1>
-          <p class="hero-sub" id="hero-sub">Không gian học tập của gia đình Coway Vina.</p>
-          <div class="hero-actions">
-            <a href="learn.html" class="btn btn-primary btn-pill" id="hero-cta">Vào chương trình học</a>
-            <a href="ema.html" class="btn btn-ghost">Gặp đội ngũ EMA</a>
-          </div>
-          <div class="greet-strip" id="hero-tracks"></div>
-        </div>
-        <div class="hero-art">
-          <img src="img/hero.svg" alt="Minh họa học tập cùng Coway" width="760" height="480">
-        </div>
-      </div>
-    </section>
+    <!-- BANNER TRƯỢT NGANG -->
+    <section class="hero-slider" id="hero-slider" aria-roledescription="carousel" aria-label="Banner"></section>
+    <div class="greet-bar"><div class="greet-strip" id="hero-tracks"></div></div>
 
     <!-- GIỚI THIỆU CHUNG -->
     <section class="section" id="intro" aria-labelledby="intro-title">
@@ -44,7 +28,7 @@ tiến bộ mỗi ngày</h1>
     </section>
 
     <!-- CHƯƠNG TRÌNH HỌC -->
-    <section class="section section-alt" id="programs" aria-label="Chương trình học">
+    <section class="section" id="programs" aria-label="Chương trình học">
       <div class="container">
         <div id="programs-head"></div>
         <div class="track-grid" id="track-grid">
@@ -54,7 +38,7 @@ tiến bộ mỗi ngày</h1>
     </section>
 
     <!-- TIN TỨC -->
-    <section class="section section-alt" id="news" aria-label="Tin tức mới">
+    <section class="section" id="news" aria-label="Tin tức mới">
       <div class="container">
         <div id="news-head"></div>
         <div class="news-grid" id="news-grid"></div>
@@ -67,7 +51,7 @@ tiến bộ mỗi ngày</h1>
 
   <footer id="app-footer" class="site-footer"></footer>
 
-  <script src="common.js?v=31"></script>
+  <script src="common.js?v=32"></script>
   <script>
     (function () {
       const sess = CowayApp.requireAuth(false);
@@ -83,7 +67,8 @@ tiến bộ mỗi ngày</h1>
       document.getElementById('news-head').appendChild(CowayApp.sectionTitle('Tin tức mới'));
 
       const firstName = String(sess.user.full_name || '').trim().split(/\s+/).pop() || sess.user.hp_code;
-      document.getElementById('hero-hello').textContent = 'Xin chào, ' + firstName + ' 👋';
+      let sliderKey = '';
+      let slider = null;
 
       function renderHome(data) {
         const cur = CowayApp.getCurriculum(data.news_refs);
@@ -93,19 +78,30 @@ tiến bộ mỗi ngày</h1>
         const progress = data.progress || [];
         const firstPaint = !data.lessons;
 
-        // Hero
-        document.getElementById('hero-title').textContent = cur.home.hero_title;
-        document.getElementById('hero-sub').textContent = cur.home.hero_sub;
+        // Banner trượt ngang (chỉ dựng lại khi nội dung banner thay đổi)
+        const key = JSON.stringify(cur.home.slides);
+        if (key !== sliderKey) {
+          const at = slider ? slider.current() : 0;
+          slider = CowayApp.mountSlider(document.getElementById('hero-slider'), cur.home.slides, { start: at });
+          sliderKey = key;
+        }
+
+        // Lời chào & mảng của bạn
         const trackChips = document.getElementById('hero-tracks');
         clearEl(trackChips);
+        trackChips.appendChild(el('strong', { style: 'color:var(--cw-heading)', text: 'Xin chào, ' + firstName + ' 👋' }));
         if (allowed.length) {
           trackChips.appendChild(el('span', { text: 'Mảng của bạn:' }));
           allowed.forEach(function (id) {
             const t = CowayApp.trackById(cur, id);
             if (t) trackChips.appendChild(el('a', { href: 'learn.html#' + t.id, className: 'chip' }, [icon('book', 14), t.name]));
           });
-          document.getElementById('hero-cta').setAttribute('href', 'learn.html#' + allowed[0]);
         }
+
+        // Nền từng phần (màu hoặc ảnh)
+        CowayApp.applySectionBg(document.getElementById('intro'), cur.theme.sections.intro);
+        CowayApp.applySectionBg(document.getElementById('programs'), cur.theme.sections.programs);
+        CowayApp.applySectionBg(document.getElementById('news'), cur.theme.sections.news);
 
         // Giới thiệu chung
         const introHead = document.getElementById('intro-head');
@@ -161,7 +157,7 @@ tiến bộ mỗi ngày</h1>
         }
         news.forEach(function (n) {
           newsHost.appendChild(el('a', { href: 'info.html#' + encodeURIComponent(n.item_id || ''), className: 'news-card' }, [
-            el('div', { className: 'nc-img' }, [CowayApp.imgEl('img/news.svg', '')]),
+            el('div', { className: 'nc-img' }, [CowayApp.imgEl(CowayApp.newsImage(cur, n), '', '', 'img/news.svg')]),
             el('div', { className: 'nc-body' }, [
               el('div', { className: 'nc-meta' }, [
                 el('span', { className: 'badge badge-blue', text: n.tag || 'Tin tức' }),

@@ -12,6 +12,14 @@
 
 Nút **Hỗ trợ HP** góc phải dưới giữ nguyên (Trợ lý AI • Bộ Content • FAQ). Màu chủ đạo, link Apps Script, FormSubmit, Zalo, Fanpage, Hub, FAQ giữ nguyên.
 
+## Giao diện (Admin › Trang chủ & Giao diện)
+- **Banner trượt ngang** đầu trang chủ: thêm / xóa / sắp xếp banner. Mỗi banner chọn ảnh nền toàn khung (khuyên dùng ảnh ngang khoảng 1920×640) hoặc màu nền + ảnh minh họa bên phải, chữ trắng hoặc chữ đậm, nút bấm dẫn tới trang nào. Có ô **Xem trước** ngay bên dưới.
+- **Logo & biểu tượng tab:** bấm ô ảnh để chọn, dán link, hoặc **tải ảnh nhỏ từ máy** (tự thu nhỏ). Tick “Logo đã có chữ” nếu logo đã gồm chữ Coway.
+- **Ảnh nền trang đăng nhập:** đổi trong cùng mục. Máy đã từng đăng nhập sẽ thấy ảnh mới. Máy mới hoàn toàn dùng `LOGIN_BG_URL` và `LOGO_URL` trong `common.js` (để trống = mặc định).
+- **Nền các phần** Giới thiệu chung / Chương trình học / Tin tức mới: chọn màu, hoặc ảnh nền + % lớp phủ để chữ dễ đọc.
+- **Ảnh tin tức:** khi đăng tin, bấm ô ảnh để chọn ảnh riêng. Tin đã đăng: bấm ảnh nhỏ bên cạnh tiêu đề để đổi.
+- **Cách dùng ảnh của bạn:** (1) Google Drive → chia sẻ “Bất kỳ ai có đường liên kết” → dán link; hoặc (2) tải ảnh lên thư mục `img/` trên GitHub rồi dán `img/ten-anh.jpg`. Muốn thay hẳn ảnh có sẵn, tải ảnh mới đè lên đúng tên file cũ trong `img/`.
+
 ## Phân quyền mảng (Cody • HP • Nội bộ)
 - Admin → **Tài khoản & Phân quyền**: tick mảng cho từng tài khoản. Mảng không tick → học viên thấy **“Chưa được cấp quyền”**.
 - Nhập hàng loạt: thêm cột thứ 6 `HP`, `CODY`, `NOIBO` (nhiều mảng: `CODY|NOIBO`).

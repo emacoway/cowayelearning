@@ -15,7 +15,7 @@
   <meta property="og:url" content="https://emacoway.github.io/cowayelearning/">
   <meta property="og:image" content="https://emacoway.github.io/cowayvinahub/og-cover.webp">
   <link rel="preload" href="fonts/inter-vietnamese-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=31">
+  <link rel="stylesheet" href="style.css?v=32">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -64,7 +64,7 @@
   <main class="login-page">
     <section class="login-card" aria-labelledby="welcome-heading">
       <div class="lc-brand">
-        <span class="brand-mark">
+        <span class="brand-mark" id="login-brand">
           <span class="brand-dot">CW</span>
           <span class="brand-text"><span class="brand-word">coway</span><span class="brand-sub">E-Learning</span></span>
         </span>
@@ -132,7 +132,7 @@
     </div>
   </div>
 
-  <script src="common.js?v=31"></script>
+  <script src="common.js?v=32"></script>
   <script>
     (function () {
       const existing = CowayApp.getSession();
@@ -142,6 +142,23 @@
       }
 
       CowayApp.mountShell('gate');
+
+      // Logo & ảnh nền đăng nhập (đổi trong Admin › Trang chủ & Giao diện)
+      const brand = CowayApp.getBrand();
+      const lb = document.getElementById('login-brand');
+      CowayApp.clearEl(lb);
+      CowayApp.brandMarkChildren(brand).forEach(function (c) { lb.appendChild(c); });
+      const bgUrl = brand.login_bg ? CowayApp.safeImageUrl(brand.login_bg, '') : '';
+      if (bgUrl) {
+        const page = document.querySelector('.login-page');
+        const bgImg = document.createElement('img');
+        bgImg.src = bgUrl;
+        bgImg.alt = '';
+        bgImg.className = 'login-bg-img';
+        bgImg.setAttribute('referrerpolicy', 'no-referrer');
+        bgImg.onerror = function () { bgImg.remove(); };
+        page.insertBefore(bgImg, page.firstChild);
+      }
 
       // Dựng ô mật khẩu che ký tự chống popup Chrome
       const passField = CowayApp.createMaskedPasswordInput('hp-pass', 'Mật khẩu');

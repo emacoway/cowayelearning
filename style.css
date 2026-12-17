@@ -2194,7 +2194,23 @@ th {
   background: #cfe9f7 url('img/login-bg.svg') center / cover no-repeat;
 }
 
+.login-page {
+  position: relative;
+  overflow: hidden;
+}
+
+.login-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
 .login-card {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 476px;
   background: rgba(255, 255, 255, 0.97);
@@ -3159,6 +3175,363 @@ th {
     top: auto;
     bottom: 1rem;
     transform: none;
+  }
+}
+
+
+/* ==================== LOGO TÙY CHỈNH ==================== */
+.brand-logo {
+  height: 38px;
+  width: 38px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.brand-logo.wide {
+  width: auto;
+  max-width: 190px;
+  border-radius: 0;
+}
+
+/* ==================== BANNER TRƯỢT NGANG (giống cowayvina.com.vn) ==================== */
+.hero-slider {
+  position: relative;
+  overflow: hidden;
+  background: #d6eefb;
+  touch-action: pan-y;
+}
+
+.slider-track {
+  display: flex;
+  transition: transform 0.65s cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+}
+
+.slide {
+  position: relative;
+  min-width: 100%;
+  height: clamp(380px, 34vw, 540px);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.slide-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.slide.text-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(4, 40, 70, 0.42) 0%, rgba(4, 40, 70, 0.12) 45%, rgba(4, 40, 70, 0) 70%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.slide-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--cw-max);
+  margin: 0 auto;
+  padding: 0 4.5rem;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.slide-inner.no-art {
+  grid-template-columns: 1fr;
+}
+
+.slide-text {
+  max-width: 600px;
+}
+
+.slide-title {
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  white-space: pre-line;
+  color: var(--cw-heading);
+  margin-bottom: 0.9rem;
+}
+
+.slide-sub {
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  color: #3d5068;
+  margin-bottom: 1.6rem;
+  max-width: 520px;
+}
+
+.slide.text-light .slide-title {
+  color: #fff;
+  text-shadow: 0 2px 16px rgba(0, 30, 60, 0.25);
+}
+
+.slide.text-light .slide-sub {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.slide.text-light .btn-slide {
+  background: #fff;
+  color: var(--cw-primary);
+}
+
+.slide.text-light .btn-slide:hover {
+  background: var(--cw-primary-soft);
+  color: var(--cw-primary-dark);
+}
+
+.btn-slide {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.85rem 1.8rem;
+  font-size: 1.08rem;
+  font-weight: 700;
+  background: var(--cw-primary);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(0, 60, 100, 0.18);
+}
+
+.btn-slide:hover {
+  background: var(--cw-primary-dark);
+  color: #fff;
+}
+
+.slide-art img {
+  width: 100%;
+  max-width: 520px;
+  max-height: clamp(300px, 30vw, 460px);
+  object-fit: contain;
+  margin-left: auto;
+}
+
+.slider-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  background: #fff;
+  color: var(--cw-heading);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s;
+}
+
+.slider-nav:hover {
+  transform: translateY(-50%) scale(1.06);
+  color: var(--cw-primary);
+}
+
+.slider-prev { left: 1.4rem; }
+.slider-next { right: 1.4rem; }
+
+.slider-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 1.1rem;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  gap: 0.45rem;
+}
+
+.slider-dots button {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 1px rgba(0, 60, 100, 0.15);
+  cursor: pointer;
+  transition: width 0.25s, background 0.25s;
+}
+
+.slider-dots button.active {
+  width: 28px;
+  background: var(--cw-primary);
+}
+
+.greet-bar {
+  background: #fff;
+  border-bottom: 1px solid #e8f0f6;
+}
+
+.greet-bar .greet-strip {
+  max-width: var(--cw-max);
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  margin-top: 0;
+}
+
+/* ==================== NỀN TÙY CHỈNH CHO TỪNG PHẦN ==================== */
+.section.has-bg {
+  position: relative;
+  overflow: hidden;
+}
+
+.section > .sec-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.section > .sec-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.section.has-bg > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.bg-editor {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.8rem;
+  border: 1px solid var(--cw-border);
+  border-radius: 12px;
+  margin-bottom: 0.7rem;
+}
+
+.bg-preview {
+  width: 110px;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  border: 1px solid var(--cw-border);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.bg-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bg-preview span {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: rgba(19, 38, 58, 0.65);
+  color: #fff;
+  font-size: 0.68rem;
+  text-align: center;
+}
+
+input[type="color"].form-control {
+  padding: 0.2rem;
+  height: 40px;
+  width: 64px;
+  cursor: pointer;
+}
+
+.upload-hint {
+  background: var(--cw-ice);
+  border: 1px dashed var(--cw-border);
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.82rem;
+  color: var(--cw-muted);
+  margin-bottom: 0.75rem;
+}
+
+.upload-hint ol {
+  margin: 0.3rem 0 0 1.1rem;
+}
+
+.img-picker h4 {
+  grid-column: 1 / -1;
+  font-size: 0.82rem;
+  color: var(--cw-muted);
+  margin-top: 0.3rem;
+}
+
+@media (max-width: 920px) {
+  .slide-inner {
+    grid-template-columns: 1fr 0.8fr;
+    padding: 0 3.8rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .slide {
+    height: 460px;
+    align-items: flex-start;
+  }
+
+  .slide-inner {
+    grid-template-columns: 1fr;
+    padding: 2rem 1.25rem 0;
+    text-align: center;
+    gap: 0.5rem;
+  }
+
+  .slide-text {
+    margin: 0 auto;
+  }
+
+  .slide-sub {
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 1.1rem;
+  }
+
+  .slide-art img {
+    max-height: 170px;
+    margin: 0 auto;
+  }
+
+  .slide.text-light::after {
+    background: linear-gradient(180deg, rgba(4, 40, 70, 0.4) 0%, rgba(4, 40, 70, 0.1) 60%, rgba(4, 40, 70, 0) 100%);
+  }
+
+  .slider-nav {
+    width: 36px;
+    height: 36px;
+    top: auto;
+    bottom: 0.6rem;
+    transform: none;
+  }
+
+  .slider-nav:hover {
+    transform: none;
+  }
+
+  .slider-prev { left: 0.75rem; }
+  .slider-next { right: 0.75rem; }
+
+  .slider-dots {
+    bottom: 1.15rem;
+  }
+
+  .bg-editor {
+    grid-template-columns: 1fr;
   }
 }
 

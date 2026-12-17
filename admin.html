@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.youtube.com https://*.ytimg.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; frame-src https://*.youtube.com https://*.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self';">
   <meta name="robots" content="noindex, nofollow">
   <title>Quản Trị Hệ Thống — Coway Vina E-Learning Admin</title>
-  <link rel="stylesheet" href="style.css?v=31">
+  <link rel="stylesheet" href="style.css?v=32">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -27,7 +27,7 @@
       <button type="button" class="tab-btn" data-tab="tab-users">Tài khoản & Phân quyền</button>
       <button type="button" class="tab-btn" data-tab="tab-tracks">Mảng & Lộ trình</button>
       <button type="button" class="tab-btn" data-tab="tab-lessons">Bài học & Ngân hàng đề</button>
-      <button type="button" class="tab-btn" data-tab="tab-home">Trang chủ</button>
+      <button type="button" class="tab-btn" data-tab="tab-home">Trang chủ & Giao diện</button>
       <button type="button" class="tab-btn" data-tab="tab-ema">Đội ngũ EMA</button>
       <button type="button" class="tab-btn" data-tab="tab-news">Tin tức & Cài đặt</button>
     </div>
@@ -305,35 +305,71 @@
       </div>
     </section>
 
-    <!-- TAB 5: TRANG CHỦ -->
+    <!-- TAB 5: TRANG CHỦ & GIAO DIỆN -->
     <section id="tab-home" class="admin-pane" style="display:none">
+      <div class="card" style="margin-bottom:1.25rem">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.75rem">
+          <div>
+            <h2 class="card-title" style="margin:0">Banner trượt ngang (đầu trang chủ)</h2>
+            <p class="text-muted">Mỗi banner có thể dùng <b>ảnh nền toàn khung</b> (khuyên dùng ảnh ngang ~1920×640) hoặc màu nền + ảnh minh họa bên phải.</p>
+          </div>
+          <button type="button" id="btn-add-slide" class="btn btn-outline btn-sm">+ Thêm banner</button>
+        </div>
+        <div id="slides-list"></div>
+        <h3 class="card-title" style="margin-top:1rem;font-size:0.95rem">Xem trước</h3>
+        <div class="hero-slider" id="slider-preview" style="border-radius:14px"></div>
+      </div>
+
       <div class="split-grid" style="grid-template-columns:1fr 1fr">
-        <div class="card">
-          <h2 class="card-title">Banner trang chủ</h2>
-          <div class="form-group">
-            <label class="form-label" for="h-hero-title">Tiêu đề banner (xuống dòng bằng Enter)</label>
-            <textarea id="h-hero-title" class="form-control" rows="2"></textarea>
+        <div>
+          <div class="card" style="margin-bottom:1.25rem">
+            <h2 class="card-title">Logo & biểu tượng website</h2>
+            <p class="form-hint" style="margin-bottom:0.75rem">Logo hiện ở đầu trang, chân trang và trang đăng nhập. Biểu tượng tab là hình nhỏ trên thẻ trình duyệt (để trống = dùng logo).</p>
+            <div class="bg-editor">
+              <div class="bg-preview" id="br-logo" title="Bấm để đổi logo"></div>
+              <div>
+                <strong style="font-size:0.9rem">Logo</strong>
+                <label class="switch" style="margin-top:0.4rem;display:flex"><input type="checkbox" id="br-logo-text"> Logo đã có chữ (ẩn dòng chữ “coway E-Learning” bên cạnh)</label>
+              </div>
+            </div>
+            <div class="bg-editor">
+              <div class="bg-preview" id="br-favicon" title="Bấm để đổi biểu tượng tab"></div>
+              <div><strong style="font-size:0.9rem">Biểu tượng tab trình duyệt</strong><p class="form-hint">Nên dùng ảnh vuông.</p></div>
+            </div>
+            <div class="bg-editor">
+              <div class="bg-preview" id="br-login" title="Bấm để đổi ảnh nền"></div>
+              <div><strong style="font-size:0.9rem">Ảnh nền trang đăng nhập</strong><p class="form-hint">Hiện trên máy đã từng đăng nhập. Máy mới hoàn toàn dùng ảnh trong <code>common.js › LOGIN_BG_URL</code>.</p></div>
+            </div>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="h-hero-sub">Mô tả banner</label>
-            <input type="text" id="h-hero-sub" class="form-control">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="h-intro-title">Tiêu đề phần giới thiệu</label>
-            <input type="text" id="h-intro-title" class="form-control">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="h-intro-text">Đoạn giới thiệu (ngắn gọn)</label>
-            <textarea id="h-intro-text" class="form-control" rows="3"></textarea>
+
+          <div class="card">
+            <h2 class="card-title">Nền các phần trang chủ</h2>
+            <p class="form-hint" style="margin-bottom:0.75rem">Chọn màu nền, hoặc bấm vào ô xem trước để đặt ảnh nền. “Lớp phủ” làm mờ ảnh bằng màu nền để chữ dễ đọc.</p>
+            <div id="sec-bg-list"></div>
           </div>
         </div>
-        <div class="card">
-          <h2 class="card-title">3 điểm nổi bật</h2>
-          <div id="h-highlights"></div>
+
+        <div>
+          <div class="card" style="margin-bottom:1.25rem">
+            <h2 class="card-title">Giới thiệu chung</h2>
+            <div class="form-group">
+              <label class="form-label" for="h-intro-title">Tiêu đề</label>
+              <input type="text" id="h-intro-title" class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="h-intro-text">Đoạn giới thiệu (ngắn gọn)</label>
+              <textarea id="h-intro-text" class="form-control" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">3 điểm nổi bật</h2>
+            <div id="h-highlights"></div>
+          </div>
         </div>
       </div>
-      <div style="display:flex;justify-content:flex-end;margin-top:1rem">
-        <button type="button" id="btn-save-home" class="btn btn-primary">Lưu Trang chủ</button>
+      <div style="position:sticky;bottom:0;z-index:5;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 35%);padding:1rem 0 0.5rem;display:flex;justify-content:flex-end;gap:0.75rem;align-items:center">
+        <a href="home.html" target="_blank" class="btn btn-ghost btn-sm">Xem trang chủ ↗</a>
+        <button type="button" id="btn-save-home" class="btn btn-primary">Lưu Trang chủ & Giao diện</button>
       </div>
     </section>
 
@@ -413,6 +449,11 @@
               <label class="form-label" for="n-title">Tiêu đề *</label>
               <input type="text" id="n-title" class="form-control" required>
             </div>
+            <div class="bg-editor" style="grid-template-columns:110px 1fr">
+              <div class="bg-preview" id="n-img-box" title="Bấm để chọn ảnh"></div>
+              <div><strong style="font-size:0.9rem">Ảnh đại diện bài viết</strong><p class="form-hint">Bấm vào ảnh để chọn ảnh riêng cho bài này (không chọn = ảnh mặc định).</p></div>
+              <input type="hidden" id="n-image">
+            </div>
             <div class="form-group">
               <label class="form-label" for="n-sum">Tóm tắt ngắn (1–2 dòng)</label>
               <input type="text" id="n-sum" class="form-control">
@@ -489,17 +530,33 @@
         </div>
         <button type="button" id="img-modal-close" class="icon-btn" aria-label="Đóng">✕</button>
       </div>
+      <div class="upload-hint">
+        <strong>Dùng ảnh của bạn (chọn 1 trong 2 cách):</strong>
+        <ol>
+          <li><b>Google Drive:</b> tải ảnh lên Drive → Chia sẻ → “Bất kỳ ai có đường liên kết” → Sao chép đường liên kết → dán vào ô bên dưới.</li>
+          <li><b>GitHub:</b> vào repo → thư mục <code>img</code> → Add file › Upload files → tải ảnh lên (tên không dấu, không khoảng trắng) → dán <code>img/ten-anh.jpg</code> vào ô bên dưới.</li>
+        </ol>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <input type="url" id="img-url-input" class="form-control" style="flex:1;min-width:220px" placeholder="Dán link Google Drive, https://... hoặc img/ten-anh.jpg">
+        <button type="button" id="img-url-apply" class="btn btn-primary">Dùng ảnh này</button>
+      </div>
+      <div id="img-upload-row" style="display:none;margin-top:0.6rem">
+        <label class="btn btn-outline btn-sm" style="cursor:pointer">⬆ Tải ảnh nhỏ từ máy tính (logo / biểu tượng)
+          <input type="file" id="img-upload-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none">
+        </label>
+        <span class="form-hint" style="margin-left:0.4rem">Ảnh tự thu nhỏ, phù hợp cho logo và biểu tượng tab.</span>
+      </div>
       <div class="img-picker" id="img-picker-grid"></div>
-      <div style="display:flex;gap:0.5rem">
-        <input type="url" id="img-url-input" class="form-control" placeholder="https://... hoặc img/ten-anh.png">
-        <button type="button" id="img-url-apply" class="btn btn-primary">Dùng link này</button>
+      <div style="display:flex;justify-content:flex-end">
+        <button type="button" id="img-none-btn" class="btn btn-ghost btn-sm" style="display:none">Bỏ ảnh (dùng mặc định)</button>
       </div>
     </div>
   </div>
 
   <footer id="app-footer" class="site-footer"></footer>
 
-  <script src="common.js?v=31"></script>
+  <script src="common.js?v=32"></script>
   <script>
     (function () {
       const sess = CowayApp.requireAuth(true);
@@ -535,19 +592,47 @@
       /* ==================== HỘP CHỌN ẢNH DÙNG CHUNG ==================== */
       const imgModal = document.getElementById('img-modal');
       let imgPickCallback = null;
-      function openImagePicker(currentUrl, onPick) {
+      let imgPickOpts = {};
+
+      // Gom các ảnh riêng đã dùng trong cấu hình để chọn lại nhanh
+      function collectUsedImages() {
+        const found = [];
+        const walk = function (v) {
+          if (!v) return;
+          if (typeof v === 'string') {
+            if (/^(https:\/\/|img\/|data:image\/)/.test(v) && CowayApp.IMAGE_LIBRARY.indexOf(v) === -1 && found.indexOf(v) === -1 && CowayApp.safeImageUrl(v, '')) found.push(v);
+            return;
+          }
+          if (Array.isArray(v)) { v.forEach(walk); return; }
+          if (typeof v === 'object') Object.keys(v).forEach(function (k) { if (k !== 'access') walk(v[k]); });
+        };
+        walk(cur);
+        return found;
+      }
+
+      function openImagePicker(currentUrl, onPick, opts) {
         imgPickCallback = onPick;
+        imgPickOpts = opts || {};
         const grid = document.getElementById('img-picker-grid');
         clearEl(grid);
-        CowayApp.IMAGE_LIBRARY.forEach(function (src) {
+        const addThumb = function (src) {
           grid.appendChild(el('button', {
             type: 'button',
             className: src === currentUrl ? 'selected' : '',
-            title: src,
+            title: src.indexOf('data:') === 0 ? 'Ảnh tải từ máy' : src,
             onClick: function () { pickImage(src); }
-          }, [el('img', { src: src, alt: '' })]));
-        });
-        document.getElementById('img-url-input').value = currentUrl && CowayApp.IMAGE_LIBRARY.indexOf(currentUrl) === -1 ? currentUrl : '';
+          }, [el('img', { src: CowayApp.safeImageUrl(src), alt: '', referrerpolicy: 'no-referrer' })]));
+        };
+        const used = collectUsedImages();
+        if (used.length) {
+          grid.appendChild(el('h4', { text: 'Ảnh bạn đã dùng' }));
+          used.forEach(addThumb);
+        }
+        grid.appendChild(el('h4', { text: 'Thư viện có sẵn' }));
+        CowayApp.IMAGE_LIBRARY.forEach(addThumb);
+        document.getElementById('img-url-input').value = currentUrl && currentUrl.indexOf('data:') !== 0 && CowayApp.IMAGE_LIBRARY.indexOf(currentUrl) === -1 ? currentUrl : '';
+        document.getElementById('img-upload-row').style.display = imgPickOpts.upload ? '' : 'none';
+        document.getElementById('img-none-btn').style.display = imgPickOpts.allowNone ? '' : 'none';
         imgModal.classList.add('show');
       }
       function pickImage(src) {
@@ -557,21 +642,55 @@
       }
       document.getElementById('img-modal-close').addEventListener('click', function () { imgModal.classList.remove('show'); });
       imgModal.addEventListener('click', function (ev) { if (ev.target === imgModal) imgModal.classList.remove('show'); });
+      document.getElementById('img-none-btn').addEventListener('click', function () { pickImage(''); });
       document.getElementById('img-url-apply').addEventListener('click', function () {
         const v = document.getElementById('img-url-input').value.trim();
-        const safe = CowayApp.safeImageUrl(CowayApp.normalizeImageUrl(v), '');
+        const norm = CowayApp.normalizeImageUrl(v);
+        const safe = CowayApp.safeImageUrl(norm, '');
         if (!safe) {
-          CowayApp.toast('Link ảnh cần bắt đầu bằng https:// hoặc img/');
+          CowayApp.toast('Link ảnh cần là link Google Drive, https://... hoặc img/ten-anh.jpg');
           return;
         }
         pickImage(safe);
       });
 
-      function imgBox(host, url, label, onPick) {
+      // Tải ảnh nhỏ từ máy: tự thu nhỏ để lưu gọn trong cấu hình
+      document.getElementById('img-upload-input').addEventListener('change', function (ev) {
+        const file = ev.target.files && ev.target.files[0];
+        ev.target.value = '';
+        if (!file) return;
+        const maxPx = imgPickOpts.maxPx || 128;
+        const reader = new FileReader();
+        reader.onload = function () {
+          const img = new Image();
+          img.onload = function () {
+            const scale = Math.min(1, maxPx / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            let data = canvas.toDataURL('image/png');
+            if (data.length > 24000) data = canvas.toDataURL('image/webp', 0.85);
+            if (data.length > 24000 || data.indexOf('data:image/webp') !== 0 && data.indexOf('data:image/png') !== 0) data = canvas.toDataURL('image/jpeg', 0.85);
+            if (data.length > 40000) {
+              CowayApp.toast('Ảnh vẫn còn quá lớn. Hãy dùng link Google Drive hoặc GitHub.');
+              return;
+            }
+            pickImage(data);
+          };
+          img.onerror = function () { CowayApp.toast('Không đọc được ảnh này.'); };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function imgBox(host, url, label, onPick, opts) {
         clearEl(host);
         host.appendChild(CowayApp.imgEl(url, ''));
         host.appendChild(el('span', { text: label || 'Đổi ảnh' }));
-        host.onclick = function () { openImagePicker(url, onPick); };
+        host.onclick = function () { openImagePicker(url, onPick, opts); };
       }
 
       /* ==================== TIỆN ÍCH ĐỀ ==================== */
@@ -622,6 +741,7 @@
           } else {
             cur = fresh;
           }
+          CowayApp.applyBrand(fresh.theme);
           renderTrackFilters();
           renderReportTable();
           renderUsersTable();
@@ -1580,19 +1700,157 @@
         });
       }
 
+      let previewTimer = null;
+      function refreshSliderPreview() {
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(function () {
+          CowayApp.mountSlider(document.getElementById('slider-preview'), cur.home.slides, { interval: 8000 });
+        }, 350);
+      }
+
+      const LINK_CHOICES = [['learn.html', 'Chương trình học'], ['ema.html', 'Đội ngũ EMA'], ['info.html', 'Tin tức & Tham khảo'], ['home.html#programs', 'Phần Chương trình học (trang chủ)'], ['', 'Không có nút'], ['custom', 'Link khác (https://...)']];
+
+      function renderSlides() {
+        const host = document.getElementById('slides-list');
+        clearEl(host);
+        cur.home.slides.forEach(function (sl, idx) {
+          const bgBox = el('div', { className: 'bg-preview', title: 'Ảnh nền toàn khung' });
+          bgBox.style.backgroundColor = sl.bg || '#d6eefb';
+          const refreshBg = function () {
+            imgBox(bgBox, sl.image || 'img/lesson-default.svg', sl.image ? 'Ảnh nền' : '+ Ảnh nền', function (src) { sl.image = src; markDirty(); renderSlides(); refreshSliderPreview(); }, { allowNone: true });
+            if (!sl.image) bgBox.querySelector('img').style.opacity = '0';
+          };
+          refreshBg();
+          const artBox = el('div', { className: 'bg-preview', title: 'Ảnh minh họa bên phải' });
+          imgBox(artBox, sl.art || 'img/lesson-default.svg', sl.art ? 'Minh họa' : '+ Minh họa', function (src) { sl.art = src; markDirty(); renderSlides(); refreshSliderPreview(); }, { allowNone: true });
+          if (!sl.art) artBox.querySelector('img').style.opacity = '0.25';
+
+          const upd = function (key, node, clean) {
+            node.addEventListener('input', function () { sl[key] = clean ? CowayApp.sanitizeText(node.value) : node.value.replace(/[<>]/g, ''); markDirty(); refreshSliderPreview(); });
+            node.addEventListener('change', function () { sl[key] = clean ? CowayApp.sanitizeText(node.value) : node.value.replace(/[<>]/g, ''); markDirty(); refreshSliderPreview(); });
+            return node;
+          };
+          const title = upd('title', el('textarea', { className: 'form-control', rows: '2', placeholder: 'Tiêu đề (Enter để xuống dòng)' }), false);
+          title.value = sl.title || '';
+          const sub = upd('sub', el('input', { type: 'text', className: 'form-control', value: sl.sub || '', placeholder: 'Mô tả ngắn' }), true);
+          const btnText = upd('btn_text', el('input', { type: 'text', className: 'form-control', value: sl.btn_text || '', placeholder: 'Chữ trên nút (VD: Xem thêm)' }), true);
+          const color = el('input', { type: 'color', className: 'form-control', value: /^#[0-9a-f]{6}$/i.test(sl.bg || '') ? sl.bg : '#d6eefb', title: 'Màu nền' });
+          color.addEventListener('input', function () { sl.bg = color.value; bgBox.style.backgroundColor = color.value; markDirty(); refreshSliderPreview(); });
+          const textSel = el('select', { className: 'form-control' }, [['dark', 'Chữ màu đậm (nền sáng)'], ['light', 'Chữ trắng (nền ảnh/tối)']].map(function (o) {
+            const op = el('option', { value: o[0], text: o[1] });
+            if ((sl.text || 'dark') === o[0]) op.selected = true;
+            return op;
+          }));
+          textSel.addEventListener('change', function () { sl.text = textSel.value; markDirty(); refreshSliderPreview(); });
+
+          const known = LINK_CHOICES.some(function (c) { return c[0] === (sl.btn_link || ''); });
+          const linkSel = el('select', { className: 'form-control' }, LINK_CHOICES.map(function (c) {
+            const op = el('option', { value: c[0], text: 'Nút dẫn tới: ' + c[1] });
+            if ((known && c[0] === (sl.btn_link || '')) || (!known && c[0] === 'custom')) op.selected = true;
+            return op;
+          }));
+          const linkIn = el('input', { type: 'url', className: 'form-control', value: known ? '' : (sl.btn_link || ''), placeholder: 'https://...' });
+          linkIn.style.display = known ? 'none' : '';
+          linkSel.addEventListener('change', function () {
+            if (linkSel.value === 'custom') { linkIn.style.display = ''; sl.btn_link = linkIn.value.trim(); }
+            else { linkIn.style.display = 'none'; sl.btn_link = linkSel.value; }
+            markDirty(); refreshSliderPreview();
+          });
+          linkIn.addEventListener('input', function () { sl.btn_link = linkIn.value.trim(); markDirty(); refreshSliderPreview(); });
+
+          host.appendChild(el('div', { className: 'mod-row', style: 'grid-template-columns:120px 1fr' }, [
+            el('div', { style: 'display:flex;flex-direction:column;gap:0.5rem;align-items:center' }, [
+              el('strong', { style: 'color:var(--cw-primary-dark)', text: 'Banner ' + (idx + 1) }),
+              bgBox, artBox,
+              el('div', { style: 'display:flex;gap:0.4rem;align-items:center' }, [color, el('span', { className: 'form-hint', text: 'Màu nền' })])
+            ]),
+            el('div', { style: 'display:grid;gap:0.5rem' }, [
+              title, sub,
+              el('div', { className: 'grid-2' }, [btnText, linkSel]),
+              linkIn,
+              el('div', { style: 'display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;align-items:center' }, [
+                el('div', { style: 'max-width:260px;flex:1' }, [textSel]),
+                el('div', { style: 'display:flex;gap:0.3rem' }, [
+                  el('button', { type: 'button', className: 'btn btn-outline btn-sm', text: '↑', onClick: function () { moveItem(cur.home.slides, idx, -1); renderSlides(); refreshSliderPreview(); } }),
+                  el('button', { type: 'button', className: 'btn btn-outline btn-sm', text: '↓', onClick: function () { moveItem(cur.home.slides, idx, 1); renderSlides(); refreshSliderPreview(); } }),
+                  el('button', {
+                    type: 'button', className: 'btn btn-danger btn-sm', text: 'Xóa',
+                    onClick: function () {
+                      if (cur.home.slides.length <= 1) { CowayApp.toast('Cần giữ ít nhất 1 banner.'); return; }
+                      if (!confirm('Xóa Banner ' + (idx + 1) + '?')) return;
+                      cur.home.slides.splice(idx, 1); markDirty(); renderSlides(); refreshSliderPreview();
+                    }
+                  })
+                ])
+              ])
+            ])
+          ]));
+        });
+      }
+
+      document.getElementById('btn-add-slide').addEventListener('click', function () {
+        cur.home.slides.push({ title: 'Tiêu đề banner mới', sub: '', btn_text: 'Xem thêm', btn_link: 'learn.html', image: '', bg: '#d6eefb', art: 'img/hero.svg', text: 'dark' });
+        markDirty();
+        renderSlides();
+        refreshSliderPreview();
+      });
+
+      function renderBrandEditor() {
+        const th = cur.theme;
+        imgBox(document.getElementById('br-logo'), th.logo || 'img/lesson-default.svg', th.logo ? 'Đổi logo' : '+ Logo', function (src) { th.logo = src; markDirty(); renderBrandEditor(); }, { upload: true, maxPx: 256, allowNone: true });
+        if (!th.logo) document.querySelector('#br-logo img').style.opacity = '0.2';
+        imgBox(document.getElementById('br-favicon'), th.favicon || th.logo || 'img/lesson-default.svg', th.favicon ? 'Đổi' : '+ Biểu tượng', function (src) { th.favicon = src; markDirty(); renderBrandEditor(); }, { upload: true, maxPx: 96, allowNone: true });
+        if (!th.favicon && !th.logo) document.querySelector('#br-favicon img').style.opacity = '0.2';
+        imgBox(document.getElementById('br-login'), th.login_bg || 'img/login-bg.svg', 'Đổi ảnh nền', function (src) { th.login_bg = src; markDirty(); renderBrandEditor(); }, { allowNone: true });
+        const cb = document.getElementById('br-logo-text');
+        cb.checked = Boolean(th.logo_has_text);
+        cb.onchange = function () { th.logo_has_text = cb.checked; markDirty(); };
+      }
+
+      function renderSectionBgEditor() {
+        const host = document.getElementById('sec-bg-list');
+        clearEl(host);
+        [['intro', 'Giới thiệu chung'], ['programs', 'Chương trình học'], ['news', 'Tin tức mới']].forEach(function (pair) {
+          const cfg = cur.theme.sections[pair[0]];
+          const prev = el('div', { className: 'bg-preview' });
+          prev.style.backgroundColor = cfg.color || '#ffffff';
+          imgBox(prev, cfg.image || 'img/lesson-default.svg', cfg.image ? 'Đổi ảnh' : '+ Ảnh nền', function (src) { cfg.image = src; markDirty(); renderSectionBgEditor(); }, { allowNone: true });
+          if (!cfg.image) prev.querySelector('img').style.opacity = '0';
+          const color = el('input', { type: 'color', className: 'form-control', value: /^#[0-9a-f]{6}$/i.test(cfg.color || '') ? cfg.color : '#ffffff' });
+          color.addEventListener('input', function () { cfg.color = color.value; prev.style.backgroundColor = color.value; markDirty(); });
+          const ov = el('input', { type: 'number', className: 'form-control', min: '0', max: '90', step: '5', value: String(cfg.overlay || 0), style: 'width:90px' });
+          ov.addEventListener('input', function () { cfg.overlay = Math.max(0, Math.min(90, Number(ov.value || 0))); markDirty(); });
+          host.appendChild(el('div', { className: 'bg-editor' }, [
+            prev,
+            el('div', { style: 'display:grid;gap:0.45rem' }, [
+              el('strong', { style: 'font-size:0.9rem', text: 'Phần ' + pair[1] }),
+              el('div', { style: 'display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center' }, [
+                color, el('span', { className: 'form-hint', text: 'Màu nền' }),
+                ov, el('span', { className: 'form-hint', text: '% lớp phủ lên ảnh' }),
+                cfg.image ? el('button', { type: 'button', className: 'btn btn-ghost btn-sm', text: 'Bỏ ảnh', onClick: function () { cfg.image = ''; markDirty(); renderSectionBgEditor(); } }) : null
+              ])
+            ])
+          ]));
+        });
+      }
+
       function renderHomeTab() {
-        bindText('h-hero-title', function () { return cur.home.hero_title; }, function (v) { cur.home.hero_title = v; });
-        bindText('h-hero-sub', function () { return cur.home.hero_sub; }, function (v) { cur.home.hero_sub = v; });
         bindText('h-intro-title', function () { return cur.home.intro_title; }, function (v) { cur.home.intro_title = v; });
         bindText('h-intro-text', function () { return cur.home.intro_text; }, function (v) { cur.home.intro_text = v; });
         while (cur.home.highlights.length < 3) cur.home.highlights.push({ icon: 'star', title: '', text: '' });
         cur.home.highlights = cur.home.highlights.slice(0, 3);
         iconCards(document.getElementById('h-highlights'), cur.home.highlights, false);
+        renderSlides();
+        refreshSliderPreview();
+        renderBrandEditor();
+        renderSectionBgEditor();
         renderEmaTab();
       }
 
-      document.getElementById('btn-save-home').addEventListener('click', function () {
-        persistCurriculum('Đã lưu Trang chủ.', this);
+      document.getElementById('btn-save-home').addEventListener('click', async function () {
+        cur.home.slides = cur.home.slides.filter(function (sl) { return sl.title || sl.image || sl.art; });
+        const ok = await persistCurriculum('Đã lưu Trang chủ & Giao diện.', this);
+        if (ok) CowayApp.applyBrand(cur.theme);
       });
 
       /* ==================== TAB 6: ĐỘI NGŨ EMA ==================== */
@@ -1709,14 +1967,45 @@
       });
 
       /* ==================== TAB 7: TIN TỨC & CÀI ĐẶT TỶ LỆ ĐỀ ==================== */
+      function setNewsFormImage(url) {
+        document.getElementById('n-image').value = url || '';
+        imgBox(document.getElementById('n-img-box'), url || 'img/news.svg', url ? 'Đổi ảnh' : '+ Chọn ảnh', setNewsFormImage, { allowNone: true });
+      }
+
+      // Lưu riêng phần ảnh tin tức vào cấu hình mới nhất trên máy chủ
+      async function saveNewsImage(itemId, url) {
+        const all = await CowayApp.apiCall('admin_get_all', {});
+        const fresh = CowayApp.getCurriculum(all && all.news_refs);
+        if (url) fresh.newsMeta[String(itemId)] = { image: url };
+        else delete fresh.newsMeta[String(itemId)];
+        const r = await CowayApp.saveCurriculum(fresh);
+        if (r && r.ok) {
+          if (cur) cur.newsMeta = fresh.newsMeta;
+          CowayApp.invalidateAppData();
+          return true;
+        }
+        CowayApp.toast((r && r.message) || 'Chưa lưu được ảnh tin tức.');
+        return false;
+      }
+
       function renderNewsAdmin() {
         const host = document.getElementById('admin-news-list');
         clearEl(host);
+        setNewsFormImage(document.getElementById('n-image').value);
         CowayApp.publicNewsRefs(adminData.news_refs).forEach(function (item) {
-          const row = el('div', { className: 'news-item', style: 'display:flex;justify-content:space-between;align-items:center;gap:0.5rem' }, [
+          const thumb = el('div', { className: 'bg-preview', style: 'width:84px', title: 'Bấm để đổi ảnh' });
+          imgBox(thumb, CowayApp.newsImage(cur, item), 'Đổi ảnh', async function (src) {
+            CowayApp.toast('Đang lưu ảnh...');
+            if (await saveNewsImage(item.item_id, src)) {
+              CowayApp.toast('Đã đổi ảnh cho bài: ' + item.title);
+              loadAllAdmin();
+            }
+          }, { allowNone: true });
+          const row = el('div', { className: 'news-item', style: 'display:grid;grid-template-columns:84px 1fr auto;align-items:center;gap:0.75rem' }, [
+            thumb,
             el('div', {}, [
               el('span', { className: 'badge badge-idle', text: item.type === 'ref' ? 'Tham khảo' : 'Tin tức' }),
-              el('strong', { style: 'margin-left:0.45rem;font-size:0.88rem', text: item.title })
+              el('strong', { style: 'display:block;margin-top:0.2rem;font-size:0.88rem', text: item.title })
             ]),
             el('button', {
               type: 'button',
@@ -1736,6 +2025,8 @@
 
       document.getElementById('news-form').addEventListener('submit', async function (ev) {
         ev.preventDefault();
+        const btn = ev.submitter || document.querySelector('#news-form button[type=submit]');
+        const image = document.getElementById('n-image').value.trim();
         const payload = {
           item_id: document.getElementById('n-id').value.trim(),
           type: document.getElementById('n-type').value,
@@ -1743,16 +2034,32 @@
           title: CowayApp.sanitizeText(document.getElementById('n-title').value),
           summary: CowayApp.sanitizeText(document.getElementById('n-sum').value),
           content_or_url: CowayApp.sanitizeText(document.getElementById('n-content').value),
+          image_url: image,
           published_date: new Date().toISOString().slice(0, 10),
           status: 'active'
         };
+        if (btn) { btn.disabled = true; btn.textContent = 'Đang đăng...'; }
         const res = await CowayApp.apiCall('admin_save_news_ref', { item: payload });
         if (res && res.ok) {
+          if (image) {
+            // Tìm mã bài vừa đăng rồi gắn ảnh
+            let itemId = res.item_id ? String(res.item_id) : '';
+            if (!itemId) {
+              const all = await CowayApp.apiCall('admin_get_all', {});
+              const match = CowayApp.publicNewsRefs((all && all.news_refs) || []).filter(function (n) { return n.title === payload.title; }).pop();
+              if (match) itemId = String(match.item_id);
+            }
+            if (itemId) await saveNewsImage(itemId, image);
+          }
           CowayApp.toast('Đã đăng nội dung mới.');
           CowayApp.invalidateAppData();
           document.getElementById('news-form').reset();
+          document.getElementById('n-image').value = '';
           loadAllAdmin();
+        } else {
+          CowayApp.toast((res && res.message) || 'Chưa đăng được.');
         }
+        if (btn) { btn.disabled = false; btn.textContent = 'Đăng lên hệ thống'; }
       });
 
       function updateRatioPreview() {

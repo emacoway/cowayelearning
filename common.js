@@ -20,6 +20,10 @@
     // Để trống '' sẽ tự động hiện logo vuông xanh Coway (CW).
     // Nếu bạn tải file ảnh logo riêng lên GitHub (ví dụ 'logo.png'), chỉ cần điền 'logo.png' vào đây:
     FAVICON_URL: '',
+    // Logo hiển thị ở đầu trang (để trống = ô vuông CW). Có thể đổi trong Admin › Trang chủ & Giao diện.
+    LOGO_URL: '',
+    // Ảnh nền trang đăng nhập cho máy chưa từng đăng nhập (để trống = img/login-bg.svg)
+    LOGIN_BG_URL: '',
 
     // 3. CẤU HÌNH LIÊN KẾT HỖ TRỢ HP & HỆ SINH THÁI COWAY:
     AI_ASSISTANT_URL: 'https://emacoway.github.io/cowayfaq/index.html#tro-ly',
@@ -74,7 +78,8 @@
     'img/m-tools.svg', 'img/m-airtech.svg', 'img/m-safety.svg', 'img/m-culture.svg',
     'img/m-docs.svg', 'img/m-laptop.svg', 'img/lesson-default.svg', 'img/news.svg',
     'img/ema.svg', 'img/hub.svg', 'img/g-training-1.svg', 'img/g-training-2.svg',
-    'img/g-honor-1.svg', 'img/g-honor-2.svg', 'img/g-activity-1.svg', 'img/g-activity-2.svg', 'img/avatar.svg'
+    'img/g-honor-1.svg', 'img/g-honor-2.svg', 'img/g-activity-1.svg', 'img/g-activity-2.svg', 'img/avatar.svg',
+    'img/banner-1.svg', 'img/banner-2.svg', 'img/hero.svg', 'img/login-bg.svg', 'img/locked.svg'
   ];
 
   const TONES = ['cream', 'sky', 'mint', 'peach', 'lilac', 'rose', 'ice'];
@@ -86,6 +91,13 @@
     home: {
       hero_title: 'Học nhẹ nhàng,\ntiến bộ mỗi ngày',
       hero_sub: 'Không gian học tập của gia đình Coway Vina — học mọi lúc, trên mọi thiết bị.',
+      // Banner trượt ngang: image = ảnh nền toàn khung, bg = màu nền khi không có ảnh,
+      // art = ảnh minh họa bên phải (tùy chọn), text = 'light' (chữ trắng) hoặc 'dark' (chữ đậm)
+      slides: [
+        { title: 'Học nhẹ nhàng,\ntiến bộ mỗi ngày', sub: 'Không gian học tập của gia đình Coway Vina — học mọi lúc, trên mọi thiết bị.', btn_text: 'Vào chương trình học', btn_link: 'learn.html', image: 'img/banner-1.svg', bg: '#1f6fa8', art: '', text: 'light' },
+        { title: '3 mảng đào tạo\nCody • HP • Nội bộ', sub: 'Mỗi mảng một lộ trình riêng, bài học ngắn và dễ hiểu.', btn_text: 'Xem lộ trình', btn_link: 'learn.html', image: '', bg: '#fdf0dc', art: 'img/track-cody.svg', text: 'dark' },
+        { title: 'Gặp gỡ\nđội ngũ EMA', sub: 'Những người luôn đồng hành cùng bạn trên hành trình học tập.', btn_text: 'Tìm hiểu thêm', btn_link: 'ema.html', image: '', bg: '#e2f4e1', art: 'img/ema.svg', text: 'dark' }
+      ],
       intro_title: 'Giới thiệu chung',
       intro_text: 'Coway E-Learning giúp bạn nắm vững sản phẩm, dịch vụ và kỹ năng làm việc tại Coway Vina qua những bài học video ngắn, dễ hiểu.',
       highlights: [
@@ -152,7 +164,19 @@
       { id: 'NB04', track: 'NOIBO', name: 'Bảo mật thông tin', desc: 'Giữ an toàn dữ liệu công ty.', image: 'img/m-privacy.svg', required: true, order: 4 }
     ],
     lessonMeta: {},
-    access: {}
+    newsMeta: {},
+    access: {},
+    theme: {
+      logo: '',
+      logo_has_text: false,
+      favicon: '',
+      login_bg: '',
+      sections: {
+        intro: { color: '#ffffff', image: '', overlay: 0 },
+        programs: { color: '#eef6fc', image: '', overlay: 0 },
+        news: { color: '#eef6fc', image: '', overlay: 0 }
+      }
+    }
   };
 
   const SYS_CONFIG_TYPE = 'sys_config';
@@ -212,6 +236,7 @@
   function safeImageUrl(url, fallback) {
     const s = normalizeImageUrl(url);
     if (/^https:\/\/[^\s"'<>]+$/i.test(s)) return s;
+    if (/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s) && s.length < 60000) return s;
     if (/^(\.\/)?img\/[a-z0-9_\-./]+\.(svg|png|jpe?g|webp|gif)$/i.test(s)) return s;
     return fallback === undefined ? 'img/lesson-default.svg' : fallback;
   }
@@ -285,20 +310,50 @@
   }
 
   /* ==================== GẮN LOGO FAVICON CHO MỌI TRANG ==================== */
-  function mountFavicon() {
-    const iconHref = CONFIG.FAVICON_URL ? CONFIG.FAVICON_URL : DEFAULT_SVG_FAVICON;
-    const iconType = CONFIG.FAVICON_URL
-      ? (CONFIG.FAVICON_URL.indexOf('.svg') !== -1 ? 'image/svg+xml' : 'image/png')
-      : 'image/svg+xml';
+  /* ==================== LOGO, BIỂU TƯỢNG WEB & ẢNH NỀN ĐĂNG NHẬP ==================== */
+  // Lưu trên máy (không xóa khi đăng xuất) để trang đăng nhập cũng hiện đúng logo/ảnh nền
+  function getBrand() {
+    let b = {};
+    try { b = JSON.parse(localStorage.getItem('cw_brand') || '{}') || {}; } catch (e) { b = {}; }
+    return {
+      logo: b.logo || CONFIG.LOGO_URL || '',
+      logo_has_text: Boolean(b.logo ? b.logo_has_text : false),
+      favicon: b.favicon || CONFIG.FAVICON_URL || '',
+      login_bg: b.login_bg || CONFIG.LOGIN_BG_URL || ''
+    };
+  }
 
-    let link = document.querySelector("link[rel*='icon']");
-    if (!link) {
-      link = document.createElement('link');
-      link.rel = 'icon';
-      document.head.appendChild(link);
+  function brandMarkChildren(brand) {
+    const b = brand || getBrand();
+    const kids = [];
+    const logo = b.logo ? safeImageUrl(b.logo, '') : '';
+    if (logo) kids.push(el('img', { src: logo, alt: 'Coway E-Learning', className: 'brand-logo' + (b.logo_has_text ? ' wide' : ''), referrerpolicy: 'no-referrer' }));
+    else kids.push(el('span', { className: 'brand-dot', text: 'CW' }));
+    if (!(logo && b.logo_has_text)) {
+      kids.push(el('span', { className: 'brand-text' }, [
+        el('span', { className: 'brand-word', text: 'coway' }),
+        el('span', { className: 'brand-sub', text: 'E-Learning' })
+      ]));
     }
+    return kids;
+  }
+
+  function mountFavicon() {
+    const b = getBrand();
+    const custom = safeImageUrl(b.favicon || b.logo, '');
+    const iconHref = custom || DEFAULT_SVG_FAVICON;
+    let iconType = 'image/png';
+    if (!custom || /\.svg(\?|$)/i.test(custom)) iconType = 'image/svg+xml';
+    else if (/^data:image\/(\w+)/.test(custom)) iconType = 'image/' + custom.match(/^data:image\/(\w+)/)[1];
+
+    document.querySelectorAll("link[rel*='icon']").forEach(function (n) {
+      if (n.rel !== 'apple-touch-icon') n.remove();
+    });
+    const link = document.createElement('link');
+    link.rel = 'icon';
     link.type = iconType;
     link.href = iconHref;
+    document.head.appendChild(link);
 
     let appleLink = document.querySelector("link[rel='apple-touch-icon']");
     if (!appleLink) {
@@ -307,6 +362,26 @@
       document.head.appendChild(appleLink);
     }
     appleLink.href = iconHref;
+  }
+
+  // Cập nhật logo/biểu tượng theo cấu hình mới nhất (gọi sau khi tải dữ liệu)
+  function applyBrand(theme) {
+    if (!theme) return;
+    const next = {
+      logo: theme.logo || '',
+      logo_has_text: Boolean(theme.logo_has_text),
+      favicon: theme.favicon || '',
+      login_bg: theme.login_bg || ''
+    };
+    const prev = localStorage.getItem('cw_brand') || '';
+    const str = JSON.stringify(next);
+    try { localStorage.setItem('cw_brand', str); } catch (e) {}
+    if (prev === str) return;
+    mountFavicon();
+    document.querySelectorAll('.brand-mark').forEach(function (node) {
+      clearEl(node);
+      brandMarkChildren(getBrand()).forEach(function (c) { node.appendChild(c); });
+    });
   }
 
   /* ==================== TẠO Ô MẬT KHẨU CHỐNG HỘP THOẠI ĐEN CHROME ==================== */
@@ -545,6 +620,20 @@
     const out = Object.assign(base, parsed);
     out.home = Object.assign(deepCopy(DEFAULT_CURRICULUM.home), parsed.home || {});
     if (!Array.isArray(out.home.highlights) || !out.home.highlights.length) out.home.highlights = deepCopy(DEFAULT_CURRICULUM.home.highlights);
+    if (!Array.isArray(out.home.slides) || !out.home.slides.length) {
+      out.home.slides = deepCopy(DEFAULT_CURRICULUM.home.slides);
+      if (parsed.home && parsed.home.hero_title && parsed.home.hero_title !== DEFAULT_CURRICULUM.home.hero_title) {
+        out.home.slides[0].title = parsed.home.hero_title;
+        out.home.slides[0].sub = parsed.home.hero_sub || out.home.slides[0].sub;
+      }
+    }
+    const pt = parsed.theme || {};
+    out.theme = Object.assign(deepCopy(DEFAULT_CURRICULUM.theme), pt);
+    out.theme.sections = deepCopy(DEFAULT_CURRICULUM.theme.sections);
+    Object.keys(out.theme.sections).forEach(function (k) {
+      out.theme.sections[k] = Object.assign(out.theme.sections[k], (pt.sections && pt.sections[k]) || {});
+    });
+    if (!out.newsMeta || typeof out.newsMeta !== 'object') out.newsMeta = {};
     out.ema = Object.assign(deepCopy(DEFAULT_CURRICULUM.ema), parsed.ema || {});
     ['members', 'goals', 'gallery_training', 'gallery_honors', 'gallery_activities'].forEach(function (k) {
       if (!Array.isArray(out.ema[k])) out.ema[k] = deepCopy(DEFAULT_CURRICULUM.ema[k] || []);
@@ -1002,12 +1091,111 @@
     if (res && res.ok) {
       try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), data: res })); } catch (e) {}
       try { localStorage.setItem(lastAppKey(), JSON.stringify(res)); } catch (e) {}
+      try { applyBrand(getCurriculum(res.news_refs).theme); } catch (e) {}
     }
     return res;
   }
 
   function invalidateAppData() {
     sessionStorage.removeItem('cw_app_cache');
+  }
+
+  /* ==================== BANNER TRƯỢT NGANG ==================== */
+  function safeLink(url) {
+    const s = String(url || '').trim();
+    if (/^https:\/\/[^\s"'<>]+$/i.test(s)) return s;
+    if (/^[a-z0-9_\-]+\.html(#[\w\-%./]*)?$/i.test(s)) return s;
+    if (/^#[\w\-]*$/.test(s)) return s;
+    return '';
+  }
+
+  function mountSlider(host, slides, opts) {
+    const o = opts || {};
+    if (!host) return null;
+    if (host._sliderTimer) clearInterval(host._sliderTimer);
+    clearEl(host);
+    const list = (slides || []).filter(function (sl) { return sl && (sl.title || sl.image || sl.art); });
+    if (!list.length) { host.style.display = 'none'; return null; }
+    host.style.display = '';
+
+    const track = el('div', { className: 'slider-track' });
+    list.forEach(function (sl, i) {
+      const light = sl.text === 'light';
+      const bgColor = /^#[0-9a-f]{6}$/i.test(String(sl.bg || '')) ? sl.bg : '#d6eefb';
+      const img = sl.image ? safeImageUrl(sl.image, '') : '';
+      const art = sl.art ? safeImageUrl(sl.art, '') : '';
+      const link = safeLink(sl.btn_link);
+      const slide = el('div', {
+        className: 'slide ' + (light ? 'text-light' : 'text-dark'),
+        role: 'group',
+        'aria-roledescription': 'slide',
+        'aria-label': (i + 1) + ' / ' + list.length
+      });
+      slide.style.backgroundColor = bgColor;
+      if (img) {
+        const sImg = el('img', { src: img, alt: '', className: 'slide-bg', referrerpolicy: 'no-referrer', loading: i === 0 ? 'eager' : 'lazy' });
+        sImg.addEventListener('error', function () { sImg.remove(); });
+        slide.appendChild(sImg);
+      }
+      const textBox = el('div', { className: 'slide-text' }, [
+        i === 0 && o.hello ? el('span', { className: 'eyebrow', style: 'margin-bottom:0.8rem', text: o.hello }) : null,
+        el(i === 0 ? 'h1' : 'h2', { className: 'slide-title', text: sl.title || '' }),
+        sl.sub ? el('p', { className: 'slide-sub', text: sl.sub }) : null,
+        sl.btn_text && link ? el('a', {
+          href: link,
+          className: 'btn-slide',
+          target: /^https:/i.test(link) ? '_blank' : null,
+          rel: /^https:/i.test(link) ? 'noopener noreferrer' : null
+        }, [sl.btn_text, icon('chevron', 18)]) : null
+      ]);
+      slide.appendChild(el('div', { className: 'slide-inner' + (art ? '' : ' no-art') }, [
+        textBox,
+        art ? el('div', { className: 'slide-art' }, [el('img', { src: art, alt: '', referrerpolicy: 'no-referrer' })]) : null
+      ]));
+      track.appendChild(slide);
+    });
+    host.appendChild(track);
+
+    let index = 0;
+    const dots = el('div', { className: 'slider-dots', role: 'tablist' });
+    function go(n) {
+      index = (n + list.length) % list.length;
+      track.style.transform = 'translateX(' + (-100 * index) + '%)';
+      Array.prototype.forEach.call(dots.children, function (d, k) {
+        d.classList.toggle('active', k === index);
+        d.setAttribute('aria-selected', k === index ? 'true' : 'false');
+      });
+    }
+    function restart() {
+      if (host._sliderTimer) clearInterval(host._sliderTimer);
+      if (list.length < 2) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      host._sliderTimer = setInterval(function () { go(index + 1); }, o.interval || 6000);
+    }
+
+    if (list.length > 1) {
+      list.forEach(function (_, k) {
+        dots.appendChild(el('button', { type: 'button', role: 'tab', 'aria-label': 'Banner ' + (k + 1), onClick: function () { go(k); restart(); } }));
+      });
+      host.appendChild(el('button', { type: 'button', className: 'slider-nav slider-prev', 'aria-label': 'Banner trước', onClick: function () { go(index - 1); restart(); } }, [icon('back', 22)]));
+      host.appendChild(el('button', { type: 'button', className: 'slider-nav slider-next', 'aria-label': 'Banner sau', onClick: function () { go(index + 1); restart(); } }, [icon('chevron', 22)]));
+      host.appendChild(dots);
+
+      // Vuốt ngang trên điện thoại
+      let startX = null;
+      host.onpointerdown = function (ev) { startX = ev.clientX; };
+      host.onpointerup = function (ev) {
+        if (startX === null) return;
+        const dx = ev.clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 50) { go(index + (dx < 0 ? 1 : -1)); restart(); }
+      };
+      host.onmouseenter = function () { if (host._sliderTimer) clearInterval(host._sliderTimer); };
+      host.onmouseleave = restart;
+    }
+    go(Math.min(o.start || 0, list.length - 1));
+    restart();
+    return { go: go, current: function () { return index; } };
   }
 
   /* ==================== HỘP HỎI & MODAL ĐỔI MẬT KHẨU GỌN NHẸ ==================== */
@@ -1233,13 +1421,7 @@
       if (sess && sess.user) rightBox.appendChild(buildUserMenu(sess));
 
       const inner = el('div', { className: 'header-inner' }, [
-        el('a', { href: sess ? 'home.html' : 'index.html', className: 'brand-mark', 'aria-label': 'Coway E-Learning — Trang chủ' }, [
-          el('span', { className: 'brand-dot', text: 'CW' }),
-          el('span', { className: 'brand-text' }, [
-            el('span', { className: 'brand-word', text: 'coway' }),
-            el('span', { className: 'brand-sub', text: 'E-Learning' })
-          ])
-        ]),
+        el('a', { href: sess ? 'home.html' : 'index.html', className: 'brand-mark', 'aria-label': 'Coway E-Learning — Trang chủ' }, brandMarkChildren()),
         el('nav', { className: 'top-nav', 'aria-label': 'Điều hướng chính' }, navLinks),
         rightBox
       ]);
@@ -1271,10 +1453,7 @@
       };
       footerHost.appendChild(el('div', { className: 'footer-inner' }, [
         el('div', { className: 'footer-brand' }, [
-          el('div', { className: 'brand-mark' }, [
-            el('span', { className: 'brand-dot', text: 'CW' }),
-            el('span', { className: 'brand-text' }, [el('span', { className: 'brand-word', text: 'coway' }), el('span', { className: 'brand-sub', text: 'E-Learning' })])
-          ]),
+          el('div', { className: 'brand-mark' }, brandMarkChildren()),
           el('p', { text: 'Học nhẹ nhàng, tiến bộ mỗi ngày cùng Coway Vina.' })
         ]),
         linkCol('Hỗ trợ', [
@@ -1350,6 +1529,33 @@
     ]);
   }
 
+  function newsImage(cur, item) {
+    const meta = (cur && cur.newsMeta && cur.newsMeta[String(item.item_id)]) || {};
+    return meta.image || item.image_url || 'img/news.svg';
+  }
+
+  // Tô nền cho 1 phần trang: màu, ảnh (phủ kín) và lớp phủ màu lên ảnh
+  function applySectionBg(sectionEl, cfg) {
+    if (!sectionEl || !cfg) return;
+    const color = /^#[0-9a-f]{6}$/i.test(String(cfg.color || '')) ? cfg.color : '';
+    sectionEl.style.backgroundColor = color;
+    sectionEl.classList.add('has-bg');
+    sectionEl.querySelectorAll(':scope > .sec-bg, :scope > .sec-overlay').forEach(function (n) { n.remove(); });
+    const img = cfg.image ? safeImageUrl(cfg.image, '') : '';
+    if (img) {
+      const bgImg = el('img', { src: img, alt: '', className: 'sec-bg', referrerpolicy: 'no-referrer', 'aria-hidden': 'true' });
+      bgImg.addEventListener('error', function () { bgImg.remove(); });
+      sectionEl.insertBefore(bgImg, sectionEl.firstChild);
+      const op = Math.max(0, Math.min(90, Number(cfg.overlay || 0)));
+      if (op > 0) {
+        const ov = el('div', { className: 'sec-overlay', 'aria-hidden': 'true' });
+        ov.style.backgroundColor = color || '#ffffff';
+        ov.style.opacity = String(op / 100);
+        sectionEl.insertBefore(ov, sectionEl.children[1] || null);
+      }
+    }
+  }
+
   function extractYoutubeId(input) {
     const str = String(input || '').trim();
     if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
@@ -1388,6 +1594,13 @@
     setActiveNav: setActiveNav,
     sectionTitle: sectionTitle,
     extractYoutubeId: extractYoutubeId,
+    getBrand: getBrand,
+    applyBrand: applyBrand,
+    brandMarkChildren: brandMarkChildren,
+    newsImage: newsImage,
+    applySectionBg: applySectionBg,
+    mountSlider: mountSlider,
+    safeLink: safeLink,
     // Mảng / lộ trình
     getCurriculum: getCurriculum,
     normalizeCurriculum: normalizeCurriculum,

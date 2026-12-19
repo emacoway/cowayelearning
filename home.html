@@ -9,7 +9,7 @@
   <title>Giới thiệu chung — Coway Vina E-Learning</title>
   <link rel="canonical" href="https://emacoway.github.io/cowayelearning/home.html">
   <link rel="preload" href="fonts/inter-vietnamese-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=32">
+  <link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
   <header id="app-header" class="site-header"></header>
@@ -31,8 +31,12 @@
     <section class="section" id="programs" aria-label="Chương trình học">
       <div class="container">
         <div id="programs-head"></div>
-        <div class="track-grid" id="track-grid">
-          <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+        <div class="track-carousel">
+          <button type="button" class="tc-nav tc-prev" id="tc-prev" aria-label="Xem các mảng trước" hidden></button>
+          <div class="track-grid track-scroller" id="track-grid">
+            <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+          </div>
+          <button type="button" class="tc-nav tc-next" id="tc-next" aria-label="Xem thêm các mảng khác" hidden></button>
         </div>
       </div>
     </section>
@@ -51,7 +55,7 @@
 
   <footer id="app-footer" class="site-footer"></footer>
 
-  <script src="common.js?v=32"></script>
+  <script src="common.js?v=33"></script>
   <script>
     (function () {
       const sess = CowayApp.requireAuth(false);
@@ -147,6 +151,7 @@
           ]);
           grid.appendChild(card);
         });
+        updateTrackNav();
 
         // Tin tức mới
         const newsHost = document.getElementById('news-grid');
@@ -169,6 +174,30 @@
           ]));
         });
       }
+
+      /* ==================== NÚT TAM GIÁC CHUYỂN MẢNG (KHI CÓ NHIỀU HƠN 3 MẢNG) ==================== */
+      const scroller = document.getElementById('track-grid');
+      const prevBtn = document.getElementById('tc-prev');
+      const nextBtn = document.getElementById('tc-next');
+      function updateTrackNav() {
+        const overflow = scroller.scrollWidth > scroller.clientWidth + 4;
+        prevBtn.hidden = !overflow;
+        nextBtn.hidden = !overflow;
+        if (!overflow) return;
+        prevBtn.disabled = scroller.scrollLeft <= 4;
+        nextBtn.disabled = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 4;
+      }
+      function pageWidth() {
+        const first = scroller.children[0];
+        const gap = parseFloat(getComputedStyle(scroller).columnGap) || 24;
+        if (!first) return scroller.clientWidth;
+        const per = Math.max(1, Math.round((scroller.clientWidth + gap) / (first.getBoundingClientRect().width + gap)));
+        return per * (first.getBoundingClientRect().width + gap);
+      }
+      prevBtn.addEventListener('click', function () { scroller.scrollBy({ left: -pageWidth(), behavior: 'smooth' }); });
+      nextBtn.addEventListener('click', function () { scroller.scrollBy({ left: pageWidth(), behavior: 'smooth' }); });
+      scroller.addEventListener('scroll', function () { window.requestAnimationFrame(updateTrackNav); }, { passive: true });
+      window.addEventListener('resize', updateTrackNav);
 
       // Hiện ngay (dữ liệu gần nhất trên máy hoặc nội dung mặc định), sau đó cập nhật từ máy chủ
       renderHome(CowayApp.getCachedAppData() || { news_refs: [], lessons: null, progress: [], user: sess.user });

@@ -3535,6 +3535,264 @@ input[type="color"].form-control {
   }
 }
 
+
+/* ==================== THẺ MẢNG TRƯỢT NGANG + NÚT TAM GIÁC ==================== */
+.track-carousel {
+  position: relative;
+}
+
+.track-grid.track-scroller {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3rem) / 3);
+  gap: 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: 8px 4px 12px;
+  margin: -8px -4px -12px;
+}
+
+.track-grid.track-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.track-grid.track-scroller > * {
+  scroll-snap-align: start;
+}
+
+.tc-nav {
+  position: absolute;
+  top: 34%;
+  z-index: 4;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: none;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(0, 60, 100, 0.18);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.tc-nav[hidden] {
+  display: none;
+}
+
+.tc-nav::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+}
+
+.tc-prev {
+  left: -26px;
+}
+
+.tc-prev::before {
+  border-right: 14px solid var(--cw-primary);
+  margin-right: 4px;
+}
+
+.tc-next {
+  right: -26px;
+}
+
+.tc-next::before {
+  border-left: 14px solid var(--cw-primary);
+  margin-left: 4px;
+}
+
+.tc-nav:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+
+.tc-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ==================== TIÊU ĐỀ TRANG CHƯƠNG TRÌNH HỌC ==================== */
+.learn-head {
+  padding: 1.6rem 0;
+  text-align: left;
+}
+
+.lh-inner {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.lh-img {
+  width: 120px;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 60, 100, 0.1);
+}
+
+.lh-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lh-eyebrow {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cw-primary-dark);
+}
+
+.learn-head h1 {
+  margin-top: 0.1rem;
+}
+
+.learn-head p {
+  margin-top: 0.1rem;
+}
+
+.track-switch {
+  position: relative;
+}
+
+.track-switch .btn-white {
+  border: 1px solid var(--cw-border);
+}
+
+.track-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 260px;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--cw-border);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(15, 40, 70, 0.16);
+  padding: 0.4rem;
+  display: none;
+  z-index: 30;
+}
+
+.track-switch.open .track-menu {
+  display: block;
+}
+
+.tm-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 0.7rem;
+  align-items: center;
+  border: none;
+  background: none;
+  padding: 0.45rem;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  font-weight: 600;
+  color: var(--cw-heading);
+}
+
+.tm-item:hover {
+  background: var(--cw-ice);
+}
+
+.tm-item.current {
+  background: var(--cw-primary-soft);
+  color: var(--cw-primary-dark);
+}
+
+.tm-item.locked {
+  color: var(--cw-muted);
+}
+
+.tm-item .ico {
+  color: var(--cw-primary);
+}
+
+.tm-item.locked .ico {
+  color: #94a3b8;
+}
+
+.tm-img {
+  width: 56px;
+  height: 36px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tm-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tm-item.locked .tm-img img {
+  filter: grayscale(0.6) opacity(0.7);
+}
+
+@media (max-width: 1280px) {
+  .tc-prev { left: -10px; }
+  .tc-next { right: -10px; }
+}
+
+@media (max-width: 920px) {
+  .track-grid.track-scroller {
+    grid-auto-columns: calc((100% - 1.5rem) / 2);
+  }
+}
+
+@media (max-width: 767px) {
+  .track-grid.track-scroller {
+    grid-auto-columns: 84%;
+    gap: 0.9rem;
+  }
+
+  .tc-nav {
+    width: 40px;
+    height: 40px;
+    top: 26%;
+  }
+
+  .tc-prev { left: -6px; }
+  .tc-next { right: -6px; }
+
+  .lh-inner {
+    grid-template-columns: 84px 1fr;
+    gap: 0.9rem;
+  }
+
+  .lh-img {
+    width: 84px;
+  }
+
+  .track-switch {
+    grid-column: 1 / -1;
+  }
+
+  .track-switch .btn-white {
+    width: 100%;
+  }
+
+  .track-menu {
+    left: 0;
+    right: 0;
+    min-width: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

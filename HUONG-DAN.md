@@ -20,9 +20,16 @@ Nút **Hỗ trợ HP** góc phải dưới giữ nguyên (Trợ lý AI • Bộ 
 - **Ảnh tin tức:** khi đăng tin, bấm ô ảnh để chọn ảnh riêng. Tin đã đăng: bấm ảnh nhỏ bên cạnh tiêu đề để đổi.
 - **Cách dùng ảnh của bạn:** (1) Google Drive → chia sẻ “Bất kỳ ai có đường liên kết” → dán link; hoặc (2) tải ảnh lên thư mục `img/` trên GitHub rồi dán `img/ten-anh.jpg`. Muốn thay hẳn ảnh có sẵn, tải ảnh mới đè lên đúng tên file cũ trong `img/`.
 
-## Phân quyền mảng (Cody • HP • Nội bộ)
+## Thêm / bớt mảng
+- Admin → **Mảng & Lộ trình** → **+ Thêm mảng** → nhập tên (VD: Kế toán) → chọn ảnh, thêm lộ trình → **Lưu Mảng & Lộ trình**. Mã mảng tự tạo từ tên (hiện dưới tiêu đề “Thông tin mảng”).
+- Nút ◀ ▶ đổi thứ tự mảng; **Xóa mảng** xóa mảng cùng các lộ trình của nó (bài học vẫn còn, chuyển sang lộ trình khác được).
+- Mảng **CT & LT** (kỹ thuật viên lắp đặt & sửa chữa) đã được thêm sẵn với 6 lộ trình gợi ý — sửa lại cho đúng thực tế.
+- Trang chủ hiện 3 mảng một lúc; có nhiều hơn thì xuất hiện **nút tam giác** ◀ ▶ để xem các mảng còn lại (điện thoại: vuốt ngang).
+- Trang Chương trình học hiện ngay tiến độ của mảng đang chọn; đổi mảng bằng nút **Đổi mảng ▾** ở góc phải tiêu đề.
+
+## Phân quyền mảng
 - Admin → **Tài khoản & Phân quyền**: tick mảng cho từng tài khoản. Mảng không tick → học viên thấy **“Chưa được cấp quyền”**.
-- Nhập hàng loạt: thêm cột thứ 6 `HP`, `CODY`, `NOIBO` (nhiều mảng: `CODY|NOIBO`).
+- Nhập hàng loạt: cột thứ 6 ghi mã hoặc tên mảng, ví dụ `HP`, `CODY`, `NOIBO`, `CT & LT` (nhiều mảng: `CODY|CT & LT`).
 - Tài khoản cũ chưa phân quyền dùng **Mảng mặc định** (mặc định HP) — đổi trong tab Mảng & Lộ trình.
 
 ## Lộ trình bắt buộc & nội dung

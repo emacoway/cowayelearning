@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.youtube.com https://*.ytimg.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; frame-src https://*.youtube.com https://*.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self';">
   <meta name="robots" content="noindex, nofollow">
   <title>Quản Trị Hệ Thống — Coway Vina E-Learning Admin</title>
-  <link rel="stylesheet" href="style.css?v=32">
+  <link rel="stylesheet" href="style.css?v=33">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -113,8 +113,8 @@
 
           <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px dashed var(--cw-border)">
             <h3 class="card-title">Nhập nhanh nhiều tài khoản (Copy từ Excel)</h3>
-            <p class="text-muted" style="margin-bottom:0.5rem">Mỗi dòng 1 người: <code>Mã, Họ_tên, Mật_khẩu, Ngày_tạo(YYYY-MM-DD), Đội_nhóm, Mảng</code> — cột Mảng ghi <code>HP</code>, <code>CODY</code>, <code>NOIBO</code> (nhiều mảng cách nhau bằng dấu <code>|</code>).</p>
-            <textarea id="bulk-users-text" class="form-control" rows="3" placeholder="HP002, Trần Thị B, 123456, 2026-12-15, Team HM01, HP&#10;CODY09, Lê Văn C, 123456, 2026-12-15, Cody HN, CODY|NOIBO"></textarea>
+            <p class="text-muted" style="margin-bottom:0.5rem">Mỗi dòng 1 người: <code>Mã, Họ_tên, Mật_khẩu, Ngày_tạo(YYYY-MM-DD), Đội_nhóm, Mảng</code> — cột Mảng ghi mã hoặc tên mảng, ví dụ <code>HP</code>, <code>CODY</code>, <code>NOIBO</code>, <code>CT &amp; LT</code> (nhiều mảng cách nhau bằng dấu <code>|</code>).</p>
+            <textarea id="bulk-users-text" class="form-control" rows="3" placeholder="HP002, Trần Thị B, 123456, 2026-12-15, Team HM01, HP&#10;CODY09, Lê Văn C, 123456, 2026-12-15, Cody HN, CODY|NOIBO&#10;KTV01, Phạm Văn D, 123456, 2026-12-15, Kỹ thuật HN, CT &amp; LT"></textarea>
             <button type="button" id="btn-bulk-import" class="btn btn-outline btn-sm" style="margin-top:0.5rem">Nhập danh sách hàng loạt</button>
           </div>
         </div>
@@ -145,15 +145,26 @@
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem">
           <div>
             <h2 class="card-title" style="margin:0">Chọn mảng cần chỉnh</h2>
-            <p class="text-muted">Chỉnh tên, mô tả, ảnh và chọn lộ trình nào <strong>cần hoàn thành (bắt buộc Pass)</strong>.</p>
+            <p class="text-muted">Thêm mảng mới, chỉnh tên, mô tả, ảnh và chọn lộ trình nào <strong>cần hoàn thành (bắt buộc Pass)</strong>.</p>
           </div>
-          <div class="check-row" id="trk-switch"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center">
+            <div class="check-row" id="trk-switch"></div>
+            <button type="button" id="btn-add-track" class="btn btn-outline btn-sm">+ Thêm mảng</button>
+          </div>
         </div>
       </div>
 
       <div class="split-grid" style="grid-template-columns:0.8fr 1.2fr">
         <div class="card">
-          <h2 class="card-title">Thông tin mảng</h2>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem">
+            <h2 class="card-title" style="margin:0">Thông tin mảng</h2>
+            <div style="display:flex;gap:0.3rem">
+              <button type="button" id="btn-track-left" class="btn btn-outline btn-sm" title="Đưa lên trước">◀</button>
+              <button type="button" id="btn-track-right" class="btn btn-outline btn-sm" title="Đưa ra sau">▶</button>
+              <button type="button" id="btn-del-track" class="btn btn-danger btn-sm">Xóa mảng</button>
+            </div>
+          </div>
+          <p class="form-hint" id="trk-id-note" style="margin-top:0.3rem"></p>
           <div class="mod-row" style="grid-template-columns:120px 1fr;border:none;padding:0;margin:0.5rem 0 1rem">
             <div class="mr-img" id="trk-img" title="Bấm để đổi ảnh"></div>
             <div>
@@ -556,7 +567,7 @@
 
   <footer id="app-footer" class="site-footer"></footer>
 
-  <script src="common.js?v=32"></script>
+  <script src="common.js?v=33"></script>
   <script>
     (function () {
       const sess = CowayApp.requireAuth(true);
@@ -797,7 +808,7 @@
         const prev = selectEl.value;
         clearEl(selectEl);
         if (withAll) selectEl.appendChild(el('option', { value: '', text: 'Tất cả mảng' }));
-        cur.tracks.forEach(function (t) { selectEl.appendChild(el('option', { value: t.id, text: 'Mảng ' + t.name })); });
+        cur.tracks.forEach(function (t) { selectEl.appendChild(el('option', { value: t.id, text: t.name })); });
         if (prev) selectEl.value = prev;
       }
 
@@ -812,7 +823,7 @@
         cur.tracks.forEach(function (t) {
           const cb = el('input', { type: 'checkbox', value: t.id });
           cb.checked = selected.indexOf(t.id) !== -1;
-          host.appendChild(el('label', { className: 'check-pill' }, [cb, 'Mảng ' + t.name]));
+          host.appendChild(el('label', { className: 'check-pill' }, [cb, t.name]));
         });
       }
 
@@ -1052,8 +1063,8 @@
         raw.split(/\r?\n/).forEach(function (line) {
           const parts = line.split(/[,\t]/).map(function (s) { return CowayApp.sanitizeText(s); });
           if (parts[0] && parts[1]) {
-            const tr = CowayApp.splitTrackList(parts[5] || '').map(function (x) { return x === 'NỘI BỘ' || x === 'NOI BO' ? 'NOIBO' : x; })
-              .filter(function (x) { return validIds.indexOf(x) !== -1; });
+            const tr = String(parts[5] || '').split(/[|;\/]+/).map(function (x) { return CowayApp.matchTrackId(cur, x); })
+              .filter(function (x, i, arr) { return x && validIds.indexOf(x) !== -1 && arr.indexOf(x) === i; });
             list.push({
               hp_code: parts[0].toUpperCase(),
               full_name: parts[1],
@@ -1097,12 +1108,13 @@
           sw.appendChild(el('button', {
             type: 'button',
             className: 'btn btn-sm ' + (t.id === selTrack ? 'btn-primary' : 'btn-outline'),
-            text: 'Mảng ' + t.name,
+            text: t.name,
             onClick: function () { selTrack = t.id; renderTracksTab(); }
           }));
         });
 
         const t = CowayApp.trackById(cur, selTrack);
+        document.getElementById('trk-id-note').textContent = 'Mã mảng: ' + t.id + ' (dùng khi nhập tài khoản hàng loạt) • ' + CowayApp.modulesOfTrack(cur, t.id).length + ' lộ trình';
         imgBox(document.getElementById('trk-img'), t.image, 'Đổi ảnh', function (src) { t.image = src; markDirty(); renderTracksTab(); });
         document.getElementById('trk-img').className = 'mr-img tone-' + (t.tone || 'sky');
         document.getElementById('trk-name').value = t.name || '';
@@ -1118,12 +1130,78 @@
         renderModuleList();
       }
 
+      function renumberTracks() {
+        cur.tracks.forEach(function (t, i) { t.order = i + 1; });
+      }
+
+      document.getElementById('btn-add-track').addEventListener('click', function () {
+        const name = CowayApp.sanitizeText(prompt('Tên mảng mới (VD: CT & LT, Kế toán, Kho vận...):', '') || '');
+        if (!name) return;
+        let base = CowayApp.slugTrack(name).slice(0, 10) || 'MANG';
+        let id = base;
+        let n = 2;
+        while (cur.tracks.some(function (t) { return t.id === id; })) { id = base + n; n++; }
+        const toneList = CowayApp.TONES;
+        cur.tracks.push({
+          id: id, name: name, tagline: '', desc: '',
+          image: 'img/lesson-default.svg', tone: toneList[cur.tracks.length % toneList.length],
+          sequential: false, order: cur.tracks.length + 1
+        });
+        selTrack = id;
+        markDirty();
+        renderAfterTrackChange();
+        CowayApp.toast('Đã thêm mảng ' + name + ' — chọn ảnh, thêm lộ trình rồi bấm Lưu nhé.');
+      });
+
+      function moveTrack(dir) {
+        const idx = cur.tracks.findIndex(function (t) { return t.id === selTrack; });
+        const j = idx + dir;
+        if (idx < 0 || j < 0 || j >= cur.tracks.length) return;
+        const tmp = cur.tracks[idx];
+        cur.tracks[idx] = cur.tracks[j];
+        cur.tracks[j] = tmp;
+        renumberTracks();
+        markDirty();
+        renderTracksTab();
+      }
+      document.getElementById('btn-track-left').addEventListener('click', function () { moveTrack(-1); });
+      document.getElementById('btn-track-right').addEventListener('click', function () { moveTrack(1); });
+
+      document.getElementById('btn-del-track').addEventListener('click', function () {
+        if (cur.tracks.length <= 1) { CowayApp.toast('Cần giữ ít nhất 1 mảng.'); return; }
+        const t = CowayApp.trackById(cur, selTrack);
+        const mods = CowayApp.modulesOfTrack(cur, t.id);
+        const modIds = mods.map(function (m) { return m.id; });
+        const lessonCount = activeLessons().filter(function (l) { return modIds.indexOf(l.category_id) !== -1; }).length;
+        const msg = 'Xóa mảng "' + t.name + '" cùng ' + mods.length + ' lộ trình?' +
+          (lessonCount ? '\n' + lessonCount + ' bài học trong mảng sẽ bị ẩn với học viên (bài học vẫn còn, có thể chuyển sang lộ trình khác).' : '');
+        if (!confirm(msg)) return;
+        cur.tracks = cur.tracks.filter(function (x) { return x.id !== t.id; });
+        cur.modules = cur.modules.filter(function (m) { return m.track !== t.id; });
+        cur.defaultTracks = (cur.defaultTracks || []).filter(function (id) { return id !== t.id; });
+        renumberTracks();
+        selTrack = cur.tracks[0].id;
+        markDirty();
+        renderAfterTrackChange();
+      });
+
+      // Mảng thay đổi → cập nhật các nơi đang dùng danh sách mảng
+      function renderAfterTrackChange() {
+        renderTracksTab();
+        renderTrackFilters();
+        renderLessonCatSelect();
+        renderTrackCheckboxes('u-tracks', readTrackCheckboxes('u-tracks'));
+      }
+
       [['trk-name', 'name'], ['trk-tagline', 'tagline'], ['trk-desc', 'desc']].forEach(function (pair) {
         document.getElementById(pair[0]).addEventListener('input', function (e) {
           const t = CowayApp.trackById(cur, selTrack);
           t[pair[1]] = CowayApp.sanitizeText(e.target.value);
           markDirty();
         });
+        if (pair[1] === 'name') {
+          document.getElementById(pair[0]).addEventListener('change', renderAfterTrackChange);
+        }
       });
       document.getElementById('trk-tone').addEventListener('change', function (e) {
         CowayApp.trackById(cur, selTrack).tone = e.target.value;
@@ -1231,7 +1309,7 @@
         const prev = catSelect.value;
         clearEl(catSelect);
         cur.tracks.forEach(function (t) {
-          const group = el('optgroup', { label: 'Mảng ' + t.name });
+          const group = el('optgroup', { label: t.name });
           CowayApp.modulesOfTrack(cur, t.id).forEach(function (m, i) {
             group.appendChild(el('option', { value: m.id, text: (i + 1) + '. ' + m.name + (m.required ? '' : ' (Tự chọn)') }));
           });

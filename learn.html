@@ -10,22 +10,28 @@
   <meta name="description" content="Lộ trình đào tạo theo 3 mảng Cody • HP • Nội bộ với video tương tác và bài kiểm tra ngắn.">
   <link rel="canonical" href="https://emacoway.github.io/cowayelearning/learn.html">
   <link rel="preload" href="fonts/inter-vietnamese-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=32">
+  <link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
   <header id="app-header" class="site-header"></header>
 
   <main class="main-full">
-    <section class="page-head has-tabs">
-      <div class="container">
-        <h1>Chương trình học</h1>
-        <p>Chọn mảng của bạn và học theo từng lộ trình</p>
+    <section class="page-head learn-head">
+      <div class="container lh-inner">
+        <div class="lh-img" id="lh-img"></div>
+        <div class="lh-text">
+          <span class="lh-eyebrow">Chương trình học</span>
+          <h1 id="lh-title">&nbsp;</h1>
+          <p id="lh-sub"></p>
+        </div>
+        <div class="track-switch" id="track-switch">
+          <button type="button" class="btn btn-white" id="track-switch-btn" aria-haspopup="true" aria-expanded="false">Đổi mảng ▾</button>
+          <div class="track-menu" id="track-menu" role="menu"></div>
+        </div>
       </div>
     </section>
 
     <div class="container" style="padding-bottom:3rem">
-      <!-- 3 MẢNG: CODY • HP • NỘI BỘ -->
-      <div class="track-tabs" id="track-tabs" role="tablist" aria-label="Chọn mảng đào tạo"></div>
 
       <!-- CHƯA ĐƯỢC CẤP QUYỀN -->
       <section id="view-locked" class="lock-panel" style="display:none" aria-live="polite">
@@ -159,7 +165,7 @@
 
   <footer id="app-footer" class="site-footer"></footer>
 
-  <script src="common.js?v=32"></script>
+  <script src="common.js?v=33"></script>
   <script>
     (function () {
       const sess = CowayApp.requireAuth(false);
@@ -233,27 +239,49 @@
         return { text: 'Bắt đầu', cls: 'badge badge-idle' };
       }
 
-      /* ==================== THANH CHỌN MẢNG ==================== */
-      function renderTabs() {
-        const host = document.getElementById('track-tabs');
-        clearEl(host);
-        cur.tracks.forEach(function (t) {
-          const ok = allowed.indexOf(t.id) !== -1;
-          const prog = ok ? CowayApp.computeTrackProgress(cur, t.id, appData.lessons, appData.progress) : null;
-          host.appendChild(el('button', {
+      /* ==================== TIÊU ĐỀ MẢNG + NÚT ĐỔI MẢNG ==================== */
+      const switchWrap = document.getElementById('track-switch');
+      const switchBtn = document.getElementById('track-switch-btn');
+      switchBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        const open = switchWrap.classList.toggle('open');
+        switchBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      document.addEventListener('click', function (ev) {
+        if (!switchWrap.contains(ev.target)) {
+          switchWrap.classList.remove('open');
+          switchBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      function renderHead() {
+        const t = CowayApp.trackById(cur, route.track);
+        if (!t) return;
+        document.title = t.name + ' — Chương trình học — Coway Vina E-Learning';
+        const imgHost = document.getElementById('lh-img');
+        clearEl(imgHost);
+        imgHost.className = 'lh-img tone-' + (t.tone || 'sky');
+        imgHost.appendChild(CowayApp.imgEl(t.image, ''));
+        document.getElementById('lh-title').textContent = t.name;
+        document.getElementById('lh-sub').textContent = t.tagline || t.desc || '';
+
+        const menu = document.getElementById('track-menu');
+        clearEl(menu);
+        switchWrap.style.display = cur.tracks.length > 1 ? '' : 'none';
+        cur.tracks.forEach(function (x) {
+          const ok = allowed.indexOf(x.id) !== -1;
+          menu.appendChild(el('button', {
             type: 'button',
-            role: 'tab',
-            'aria-selected': route.track === t.id ? 'true' : 'false',
-            className: 'track-tab' + (route.track === t.id ? ' selected' : '') + (ok ? '' : ' is-locked'),
-            onClick: function () { go(t.id); }
+            role: 'menuitem',
+            className: 'tm-item' + (x.id === route.track ? ' current' : '') + (ok ? '' : ' locked'),
+            onClick: function () {
+              switchWrap.classList.remove('open');
+              go(x.id);
+            }
           }, [
-            el('div', { className: 'tt-img tone-' + (t.tone || 'sky') }, [CowayApp.imgEl(t.image, '')]),
-            el('div', {}, [
-              el('div', { className: 'tt-name', text: t.name }),
-              el('div', { className: 'tt-sub' }, ok
-                ? [icon('check', 13), (prog.requiredTotal ? prog.percent + '% hoàn thành' : 'Đã mở')]
-                : [icon('lock', 13), 'Chưa được cấp quyền'])
-            ])
+            el('span', { className: 'tm-img tone-' + (x.tone || 'sky') }, [CowayApp.imgEl(x.image, '')]),
+            el('span', { className: 'tm-name', text: x.name }),
+            x.id === route.track ? icon('check', 16) : (ok ? null : icon('lock', 15))
           ]));
         });
       }
@@ -442,7 +470,7 @@
           route.lesson = '';
           history.replaceState(null, '', '#' + encodeURIComponent(route.track));
         }
-        renderTabs();
+        renderHead();
         const track = CowayApp.trackById(cur, route.track);
 
         if (allowed.indexOf(route.track) === -1) {

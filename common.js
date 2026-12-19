@@ -79,13 +79,14 @@
     'img/m-docs.svg', 'img/m-laptop.svg', 'img/lesson-default.svg', 'img/news.svg',
     'img/ema.svg', 'img/hub.svg', 'img/g-training-1.svg', 'img/g-training-2.svg',
     'img/g-honor-1.svg', 'img/g-honor-2.svg', 'img/g-activity-1.svg', 'img/g-activity-2.svg', 'img/avatar.svg',
-    'img/banner-1.svg', 'img/banner-2.svg', 'img/hero.svg', 'img/login-bg.svg', 'img/locked.svg'
+    'img/banner-1.svg', 'img/banner-2.svg', 'img/hero.svg', 'img/login-bg.svg', 'img/locked.svg',
+    'img/track-ctlt.svg', 'img/m-repair.svg', 'img/m-electric.svg'
   ];
 
   const TONES = ['cream', 'sky', 'mint', 'peach', 'lilac', 'rose', 'ice'];
 
   const DEFAULT_CURRICULUM = {
-    version: 1,
+    version: 2,
     saved_at: '',
     defaultTracks: ['HP'],
     home: {
@@ -136,7 +137,8 @@
     tracks: [
       { id: 'CODY', name: 'Cody', tagline: 'Kỹ thuật & chăm sóc tại nhà', desc: 'Lắp đặt, vệ sinh và chăm sóc thiết bị cho khách hàng.', image: 'img/track-cody.svg', tone: 'cream', sequential: false, order: 1 },
       { id: 'HP', name: 'HP', tagline: 'Health Planner — Tư vấn sức khỏe', desc: 'Sản phẩm, chính sách và kỹ năng tư vấn cho Health Planner.', image: 'img/track-hp.svg', tone: 'sky', sequential: false, order: 2 },
-      { id: 'NOIBO', name: 'Nội bộ', tagline: 'Đồng nghiệp văn phòng', desc: 'Văn hóa, quy trình và công cụ làm việc tại Coway Vina.', image: 'img/track-noibo.svg', tone: 'mint', sequential: false, order: 3 }
+      { id: 'NOIBO', name: 'Nội bộ', tagline: 'Đồng nghiệp văn phòng', desc: 'Văn hóa, quy trình và công cụ làm việc tại Coway Vina.', image: 'img/track-noibo.svg', tone: 'mint', sequential: false, order: 3 },
+      { id: 'CTLT', name: 'CT & LT', tagline: 'Kỹ thuật viên lắp đặt & sửa chữa', desc: 'Lắp đặt chuẩn, chẩn đoán và sửa chữa máy cho khách hàng.', image: 'img/track-ctlt.svg', tone: 'peach', sequential: false, order: 4 }
     ],
     modules: [
       { id: 'CAT01', track: 'HP', name: 'Tổng quan Coway', desc: 'Câu chuyện Coway Global & Coway Vina.', image: 'img/m-overview.svg', required: true, order: 1 },
@@ -161,7 +163,14 @@
       { id: 'NB01', track: 'NOIBO', name: 'Văn hóa Coway', desc: 'Giá trị và cách chúng ta làm việc cùng nhau.', image: 'img/m-culture.svg', required: true, order: 1 },
       { id: 'NB02', track: 'NOIBO', name: 'Nội quy & Quy trình', desc: 'Những quy định cần biết.', image: 'img/m-docs.svg', required: true, order: 2 },
       { id: 'NB03', track: 'NOIBO', name: 'Công cụ làm việc', desc: 'Hệ thống và phần mềm nội bộ.', image: 'img/m-laptop.svg', required: false, order: 3 },
-      { id: 'NB04', track: 'NOIBO', name: 'Bảo mật thông tin', desc: 'Giữ an toàn dữ liệu công ty.', image: 'img/m-privacy.svg', required: true, order: 4 }
+      { id: 'NB04', track: 'NOIBO', name: 'Bảo mật thông tin', desc: 'Giữ an toàn dữ liệu công ty.', image: 'img/m-privacy.svg', required: true, order: 4 },
+
+      { id: 'CTLT01', track: 'CTLT', name: 'Quy trình lắp đặt chuẩn', desc: 'Các bước lắp đặt đúng chuẩn Coway.', image: 'img/m-tools.svg', required: true, order: 1 },
+      { id: 'CTLT02', track: 'CTLT', name: 'Lắp đặt máy lọc nước', desc: 'Đấu nối, kiểm tra và bàn giao máy.', image: 'img/m-water.svg', required: true, order: 2 },
+      { id: 'CTLT03', track: 'CTLT', name: 'Lắp đặt máy lọc không khí', desc: 'Lắp đặt, cài đặt và hướng dẫn sử dụng.', image: 'img/m-airtech.svg', required: true, order: 3 },
+      { id: 'CTLT04', track: 'CTLT', name: 'Chẩn đoán & sửa chữa', desc: 'Nhận biết lỗi thường gặp và cách xử lý.', image: 'img/m-repair.svg', required: true, order: 4 },
+      { id: 'CTLT05', track: 'CTLT', name: 'An toàn điện & nước', desc: 'Làm việc an toàn tại nhà khách hàng.', image: 'img/m-electric.svg', required: true, order: 5 },
+      { id: 'CTLT06', track: 'CTLT', name: 'Giao tiếp với khách hàng', desc: 'Lịch sự, gọn gàng trong mỗi lần ghé thăm.', image: 'img/m-softskill.svg', required: false, order: 6 }
     ],
     lessonMeta: {},
     newsMeta: {},
@@ -640,6 +649,19 @@
     });
     if (!Array.isArray(out.tracks) || !out.tracks.length) out.tracks = deepCopy(DEFAULT_CURRICULUM.tracks);
     if (!Array.isArray(out.modules)) out.modules = deepCopy(DEFAULT_CURRICULUM.modules);
+    // Nâng cấp cấu hình cũ (v1): thêm sẵn mảng CT & LT một lần (Admin có thể xóa nếu không dùng)
+    if (Number(parsed.version || 1) < 2) {
+      if (!out.tracks.some(function (t) { return t.id === 'CTLT'; })) {
+        const maxOrder = out.tracks.reduce(function (m, t) { return Math.max(m, Number(t.order || 0)); }, 0);
+        const ct = deepCopy(DEFAULT_CURRICULUM.tracks.find(function (t) { return t.id === 'CTLT'; }));
+        ct.order = maxOrder + 1;
+        out.tracks.push(ct);
+        DEFAULT_CURRICULUM.modules.filter(function (m) { return m.track === 'CTLT'; }).forEach(function (m) {
+          if (!out.modules.some(function (x) { return x.id === m.id; })) out.modules.push(deepCopy(m));
+        });
+      }
+      out.version = 2;
+    }
     if (!out.lessonMeta || typeof out.lessonMeta !== 'object') out.lessonMeta = {};
     if (!out.access || typeof out.access !== 'object') out.access = {};
     if (!Array.isArray(out.defaultTracks)) out.defaultTracks = ['HP'];
@@ -651,6 +673,20 @@
   // Lấy cấu hình mới nhất từ danh sách tin tức & tham khảo
   function getCurriculum(newsRefs) {
     return normalizeCurriculum(readConfig(newsRefs).config);
+  }
+
+  function slugTrack(str) {
+    return String(str || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
+      .toUpperCase().replace(/[^A-Z0-9]/g, '');
+  }
+
+  // Nhận diện mảng theo mã hoặc theo tên (VD: "CT & LT", "Nội bộ", "noibo")
+  function matchTrackId(cur, raw) {
+    const key = slugTrack(raw);
+    if (!key) return '';
+    const hit = (cur.tracks || []).find(function (t) { return slugTrack(t.id) === key || slugTrack(t.name) === key; });
+    return hit ? hit.id : '';
   }
 
   function splitTrackList(raw) {
@@ -1003,7 +1039,7 @@
     }
     if (action === 'admin_save_lesson') {
       const les = payload.lesson || {};
-      if (!les.lesson_id) les.lesson_id = 'L' + Date.now();
+      if (!les.lesson_id) les.lesson_id = 'L' + Date.now() + Math.random().toString(36).slice(2, 5);
       const ex = db.lessons.find(function (l) { return String(l.lesson_id) === String(les.lesson_id); });
       if (ex) Object.assign(ex, les);
       else db.lessons.push(les);
@@ -1016,8 +1052,8 @@
       return { ok: true };
     }
     if (action === 'admin_save_news_ref') {
-      const it = payload.item || {};
-      if (!it.item_id) it.item_id = 'N' + Date.now();
+      const it = Object.assign({}, payload.item || {});
+      if (!it.item_id) it.item_id = 'N' + Date.now() + Math.random().toString(36).slice(2, 6);
       const ex = db.news_refs.find(function (n) { return n.item_id === it.item_id; });
       if (ex) Object.assign(ex, it);
       else db.news_refs.unshift(it);
@@ -1609,6 +1645,8 @@
     isSysConfigItem: isSysConfigItem,
     userTracks: userTracks,
     splitTrackList: splitTrackList,
+    slugTrack: slugTrack,
+    matchTrackId: matchTrackId,
     trackById: trackById,
     moduleById: moduleById,
     modulesOfTrack: modulesOfTrack,
